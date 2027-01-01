@@ -9,16 +9,20 @@ and gems that buy outfits for Luna.
 Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 
 <p align="center">
-  <img src="docs/setup.png" alt="setup screen with the dressing-up box" width="31%">
+  <img src="docs/setup.png" alt="start screen: ops chips, numbers up to, Start and the gem button" width="31%">
   <img src="docs/play.png" alt="gameplay: bat with a question, bunny with a wand" width="31%">
   <img src="docs/results.png" alt="results screen" width="31%">
+</p>
+<p align="center">
+  <img src="docs/shop.png" alt="gem shop screen: tabs, hero grid, gem balance" width="31%">
 </p>
 
 ## How a round plays
 
 1. **Choose what to practise** — any combination of `+` `−` `×` `÷` (chips on the setup card; at
-   least one stays on), and **numbers up to** 5 / 10 / 12 or anything from 2 to 50.
+   least one stays on), and **numbers up to** 2–50 with the stepper (or type a number).
    Trivial facts are left out for every op (×1, ÷1, +1, −1, answers of 0).
+   The gem shop is its own screen: tap the gem button beside **Start**; its back arrow returns here.
 2. A creature appears at the top with the question on its bubble and drifts down toward the hero.
    Each one comes in a little faster than the last (about 8.8 s down to 4.3 s).
    **The swarm is earned by a winning streak, not by the clock:** a run of 3 right answers brings
@@ -63,7 +67,7 @@ for `×` alone.
 | **Swarm** | Tied to the streak, never to time survived: 0–2 in a row → 1 creature, 3–6 → 2, 7+ → 3. Each extra creature stretches the descent pace ~22%, and a broken streak sends the extras home. |
 | **Stars** | ⭐⭐⭐ for 11–12 first-try with an average under 4 s, ⭐⭐ for 9+, otherwise ⭐. |
 | **Gems** | One per zapped bat, plus 2 for a 3-star night. Saved in `localStorage`. |
-| **Gem shop** | Spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
+| **Gem shop** | Its own screen (gem button beside Start, back arrow to return): spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
 | **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen. |
 | **Reading the screen** | Questions live on the creatures' bubbles (no separate prompt row). Typed digits appear in the hero's bubble; an accepted answer stays there in green for a second so she can see what she entered, a rejected one empties the bubble for a fresh attempt. |
 | **Personal best** | Best score kept per **ops combination + numbers-up-to** setting. |
@@ -157,8 +161,8 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
   Swarm steps live in `level()` (`streak >= 3` → 2, `>= 7` → 3, else 1). Extra creatures retreat in
   `trimSwarm()`; the spawn lanes are the three fractions in `pickX()`.
 - Point tiers and star thresholds are in `correct()` and `endRound()`.
-- The preset buttons are the `.preset[data-max]` buttons in `index.html`; the op chips are the
-  `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split
+- The number stepper is `.max-row` → `.custom-max` with `#max-minus` / `#max-input` / `#max-plus`;
+  the op chips are the `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split
   across ops is `splitCounts(ROUND, ops.length)` in `makeQuestions(limit)`.
 
 ## Notes for parents

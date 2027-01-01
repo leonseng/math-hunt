@@ -27,33 +27,42 @@
       <button class="op" data-op="÷" aria-pressed="false" aria-label="dividing">÷</button>
     </div>
 
-    <h2 class="q-label q-label-2">Numbers up to</h2>
-    <div class="presets" role="group" aria-label="Numbers up to">
-      <button class="preset" data-max="5">Up to 5</button>
-      <button class="preset" data-max="10" aria-pressed="true">Up to 10</button>
-      <button class="preset" data-max="12">Up to 12</button>
-    </div>
-
-    <div class="custom-max">
-      <button class="step" id="max-minus" aria-label="smaller">−</button>
-      <label class="sr-only" for="max-input">Numbers up to</label>
-      <input id="max-input" type="number" inputmode="numeric" min="2" max="50" value="10">
-      <button class="step" id="max-plus" aria-label="bigger">+</button>
-    </div>
-
-    <div class="shop-wrap">
-      <div class="shop-head">
-        <span>Gem shop</span>
-        <span class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9l4-5z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="1.3"/><path d="M3 9h18M9 9l3-5 3 5-3 11-3-11z" fill="none" stroke="#e0f2fe" stroke-width=".9"/></svg><b id="wallet-count">0</b></span>
+    <div class="max-row">
+      <label class="q-label" for="max-input">Numbers up to</label>
+      <div class="custom-max">
+        <button class="step" id="max-minus" aria-label="smaller">−</button>
+        <input id="max-input" type="number" inputmode="numeric" min="2" max="50" value="10">
+        <button class="step" id="max-plus" aria-label="bigger">+</button>
       </div>
-      <div id="shop-tabs" class="shop-tabs" role="tablist" aria-label="Shop categories"></div>
-      <div id="shop" class="shop" role="group" aria-label="Items"></div>
     </div>
 
     <div class="best-line" id="setup-best"></div>
 
-    <button class="primary" id="start">Start the night <span aria-hidden="true">→</span></button>
+    <div class="action-row">
+      <button class="primary" id="start">Start the night <span aria-hidden="true">→</span></button>
+      <button class="ghost shop-btn" id="open-shop" aria-label="Open the gem shop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9l4-5z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="1.3"/><path d="M3 9h18M9 9l3-5 3 5-3 11-3-11z" fill="none" stroke="#e0f2fe" stroke-width=".9"/></svg>
+        <b id="wallet-count">0</b>
+      </button>
+    </div>
     <p class="hint">Type your answer on the keypad or your keyboard. The quicker the zap, the more points.</p>
+  </div>
+</section>
+
+<!-- ───────────── shop ───────────── -->
+<section id="shop" class="screen" aria-labelledby="shop-title">
+  <div class="card shop-card">
+    <header class="shop-top">
+      <button class="icon-btn" id="shop-back" aria-label="Back to start">←</button>
+      <h1 id="shop-title">Gem shop</h1>
+      <span class="wallet" aria-label="Gems"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9l4-5z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="1.3"/><path d="M3 9h18M9 9l3-5 3 5-3 11-3-11z" fill="none" stroke="#e0f2fe" stroke-width=".9"/></svg><b id="shop-wallet">0</b></span>
+    </header>
+    <p class="shop-lede">Spend the gems you earn zapping creatures.</p>
+    <div class="shop-wrap">
+      <div id="shop-tabs" class="shop-tabs" role="tablist" aria-label="Shop categories"></div>
+      <div id="shop-grid" class="shop" role="group" aria-label="Items"></div>
+      <p class="shop-msg" id="shop-msg" aria-live="polite"></p>
+    </div>
   </div>
 </section>
 

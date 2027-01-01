@@ -15,7 +15,7 @@
   const ALL_OPS = ['+', '−', '×', '÷'];
 
   const $ = (id) => document.getElementById(id);
-  const screens = { setup: $('setup'), game: $('game'), results: $('results') };
+  const screens = { setup: $('setup'), shop: $('shop'), game: $('game'), results: $('results') };
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const lerp = (a, b, t) => a + (b - a) * t;
   const TAU = Math.PI * 2;
@@ -144,15 +144,13 @@
     }
   }
 
-  const shopEl = $('shop'), tabsEl = $('shop-tabs'), shopWrap = document.querySelector('.shop-wrap');
-  const shopMsg = document.createElement('p');
-  shopMsg.className = 'shop-msg';
-  shopMsg.setAttribute('aria-live', 'polite');
-  shopWrap.appendChild(shopMsg);
+  const shopEl = $('shop-grid'), tabsEl = $('shop-tabs');
+  const shopMsg = $('shop-msg');
   let shopTab = 'character';
 
   function renderShop() {
     $('wallet-count').textContent = String(wallet);
+    $('shop-wallet').textContent = String(wallet);
     tabsEl.innerHTML = CATS.map((c) =>
       `<button class="shop-tab" data-tab="${c.id}" role="tab" aria-selected="${c.id === shopTab}">${c.label}</button>`).join('');
     const cat = CATS.find((c) => c.id === shopTab);
@@ -206,7 +204,6 @@
 
   /* ---------- setup screen: biggest number ---------- */
   const maxInput = $('max-input'), setupBest = $('setup-best');
-  const presetBtns = [...document.querySelectorAll('.preset')];
   let max = clampMax(store.get(KEYS.lastMax, 10));
 
   function clampMax(n) {
@@ -216,12 +213,10 @@
   function setMax(n, { fromInput = false } = {}) {
     max = clampMax(n);
     if (!fromInput) maxInput.value = String(max);
-    presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.max) === max)));
     const best = bestFor(max);
     setupBest.textContent = best.score > 0 ? `Best for ${opsKey()} up to ${max}: ${best.score} points` : '';
     store.set(KEYS.lastMax, max);
   }
-  presetBtns.forEach((b) => b.addEventListener('click', () => { sfx.tap(); setMax(Number(b.dataset.max)); }));
   $('max-minus').addEventListener('click', () => { sfx.tap(); setMax(max - 1); });
   $('max-plus').addEventListener('click', () => { sfx.tap(); setMax(max + 1); });
   maxInput.addEventListener('input', () => setMax(maxInput.value, { fromInput: true }));
@@ -1486,6 +1481,10 @@
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const key = e.key;
+    if (screens.shop.classList.contains('active')) {
+      if (key === 'Escape') { e.preventDefault(); $('shop-back').click(); }
+      return;
+    }
     if (screens.setup.classList.contains('active')) {
       if (key === 'Enter' && document.activeElement !== maxInput) { e.preventDefault(); $('start').click(); }
       return;
@@ -1505,6 +1504,8 @@
     try { audioCtx()?.resume?.(); } catch {}
     startRound();
   });
+  $('open-shop').addEventListener('click', () => { sfx.tap(); renderShop(); show('shop'); });
+  $('shop-back').addEventListener('click', () => { sfx.tap(); show('setup'); renderShop(); });
   $('quit').addEventListener('click', quit);
   $('again').addEventListener('click', startRound);
   $('change').addEventListener('click', quit);
