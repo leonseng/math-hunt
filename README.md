@@ -1,4 +1,4 @@
-# Maths Sprint — a `+` `−` `×` `÷` arcade game
+# Math Hunt — a `+` `−` `×` `÷` arcade game
 
 Creatures swoop in carrying a maths question — times tables, or a mix of `+` `−` `×` `÷` as you
 choose; type the right answer and the hero's beam zaps them before they reach her. Built for an

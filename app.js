@@ -1,4 +1,4 @@
-/* Maths Sprint — an arcade for + − × ÷.
+/* Math Hunt — an arcade for + − × ÷.
    No dependencies. Canvas scene + DOM controls; state is in memory, a few keys in localStorage. */
 (() => {
   'use strict';
