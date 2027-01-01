@@ -43,6 +43,7 @@
         max: localStorage.getItem('msprint.max'), gems: localStorage.getItem('msprint.gems'),
         sound: localStorage.getItem('msprint.sound'), equipped: localStorage.getItem('msprint.equipped'),
         ops: localStorage.getItem('msprint.ops'), keypad: localStorage.getItem('msprint.keypad'),
+        questions: localStorage.getItem('msprint.questions'),
       },
       viewport: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 },
       layout: { panel: rect('#game'), hud: rect('.hud'), stage: rect('.stage'), logRow: rect('.log-row'), progress: rect('.progress-track'), keypad: rect('.keypad'), keypadFirstRow: rect('.keypad .key') },

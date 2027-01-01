@@ -3,14 +3,14 @@
 (() => {
   'use strict';
 
-  const ROUND = 12;                 // enemies per night patrol
+  const Q_DEFAULT = 12, Q_MIN = 4, Q_MAX = 50;   // questions per round (configurable on the start card)
   const MIN_MAX = 2, MAX_MAX = 50;
   const MAX_HEARTS = 3;
   const ANSWER_LINGER_MS = 1000;    // how long the checked answer stays in the hero's bubble
   const KEYS = {
     best: 'msprint.best.', sound: 'msprint.sound', lastMax: 'msprint.max',
     wallet: 'msprint.gems', owned: 'msprint.owned', equipped: 'msprint.equipped',
-    ops: 'msprint.ops', keypad: 'msprint.keypad',
+    ops: 'msprint.ops', keypad: 'msprint.keypad', questions: 'msprint.questions',
   };
   const ALL_OPS = ['+', '−', '×', '÷'];
 
@@ -32,11 +32,19 @@
   let ops = (store.get(KEYS.ops, ['×']) || ['×']).filter((o) => ALL_OPS.includes(o));
   if (!ops.length) ops = ['×'];
 
+  let roundSize = clampQ(store.get(KEYS.questions, Q_DEFAULT));
+  function clampQ(n) {
+    n = Math.round(Number(n) || Q_DEFAULT);
+    return clamp(n, Q_MIN, Q_MAX);
+  }
   const opsKey = () => ALL_OPS.filter((o) => ops.includes(o)).join('');
-  const bestKey = (max) => KEYS.best + opsKey() + ':' + max;
+  const bestKey = (max) => KEYS.best + opsKey() + ':' + max + ':' + roundSize;
   function bestFor(max) {
     let v = store.get(bestKey(max), null);
-    if (!v && opsKey() === '×') v = store.get(KEYS.best + max, null);   // record from before ops existed
+    if (v == null && roundSize === Q_DEFAULT) {
+      v = store.get(KEYS.best + opsKey() + ':' + max, null);           // record from before the length was chosen
+      if (v == null && opsKey() === '×') v = store.get(KEYS.best + max, null);   // …and before ops existed
+    }
     return v || { score: 0, at: 0 };
   }
   const saveBest = (max, score) => store.set(bestKey(max), { score, at: Date.now() });
@@ -223,6 +231,21 @@
   maxInput.addEventListener('change', normaliseMax);
   setMax(max);
 
+  /* ---------- how many questions in a round ---------- */
+  const qInput = $('q-input');
+  function setQuestions(n, { fromInput = false } = {}) {
+    roundSize = clampQ(n);
+    if (!fromInput) qInput.value = String(roundSize);
+    store.set(KEYS.questions, roundSize);
+  }
+  $('q-minus').addEventListener('click', () => { sfx.tap(); setQuestions(roundSize - 1); });
+  $('q-plus').addEventListener('click', () => { sfx.tap(); setQuestions(roundSize + 1); });
+  qInput.addEventListener('input', () => setQuestions(qInput.value, { fromInput: true }));
+  const normaliseQ = () => { qInput.value = String(clampQ(qInput.value)); setQuestions(qInput.value); };
+  qInput.addEventListener('blur', normaliseQ);
+  qInput.addEventListener('change', normaliseQ);
+  qInput.value = String(roundSize);
+
   const opBtns = [...document.querySelectorAll('.op')];
   function paintOps() {
     opBtns.forEach((b) => b.setAttribute('aria-pressed', String(ops.includes(b.dataset.op))));
@@ -277,8 +300,8 @@
     const base = Math.floor(total / parts), rem = total % parts;
     return Array.from({ length: parts }, (_, i) => base + (i < rem ? 1 : 0));
   }
-  function makeQuestions(limit) {
-    const counts = splitCounts(ROUND, ops.length);
+  function makeQuestions(limit, count) {
+    const counts = splitCounts(count, ops.length);
     const out = [];
     ops.forEach((op, i) => {
       const pool = questionPool(op, limit);
@@ -343,7 +366,7 @@
 
   function newRound() {
     G = {
-      queue: makeQuestions(max), done: 0, seq: 0,
+      queue: makeQuestions(max, roundSize), total: roundSize, done: 0, seq: 0,
       score: 0, streak: 0, bestStreak: 0, firstTry: 0, times: [], wrong: {},
       hearts: MAX_HEARTS, popped: 0,
       typed: '', targetId: 0, shownTarget: 0,
@@ -369,8 +392,8 @@
     el.streak.textContent = String(G.streak);
     el.hearts.innerHTML = Array.from({ length: MAX_HEARTS }, (_, i) => heartSVG(i >= G.hearts)).join('');
     el.hearts.setAttribute('aria-label', `${G.hearts} hearts left`);
-    el.progress.style.width = `${(G.done / ROUND) * 100}%`;
-    el.batsLeft.textContent = `${ROUND - G.done} to go`;
+    el.progress.style.width = `${(G.done / G.total) * 100}%`;
+    el.batsLeft.textContent = `${Math.max(0, G.total - G.done)} to go`;
   }
 
   function startRound() {
@@ -1405,8 +1428,8 @@
     const avg = G.times.length ? G.times.reduce((x, y) => x + y, 0) / G.times.length : 0;
     const acc = G.firstTry;
     let stars = 1;
-    if (acc >= 11 && avg <= 4) stars = 3;
-    else if (acc >= 9) stars = 2;
+    if (acc >= G.total - 1 && avg <= 4) stars = 3;      // all but one right first try, under 4 s average
+    else if (acc >= Math.ceil(G.total * 0.75)) stars = 2;
 
     const prev = bestFor(max);
     const isBest = G.score > prev.score;
@@ -1422,8 +1445,8 @@
     $('stars').setAttribute('aria-label', `${stars} of 3 stars`);
     $('final-score').textContent = String(G.score);
     $('new-best').hidden = !isBest || prev.score === 0;
-    $('res-zapped').textContent = `${G.popped}/${ROUND}`;
-    $('res-accuracy').textContent = `${acc}/${ROUND}`;
+    $('res-zapped').textContent = `${G.popped}/${G.total}`;
+    $('res-accuracy').textContent = `${acc}/${G.total}`;
     $('res-avg').textContent = `${avg.toFixed(1)}s`;
     $('res-stars-earned').textContent = `+${earned}`;
 
@@ -1536,7 +1559,7 @@
       return;
     }
     if (screens.setup.classList.contains('active')) {
-      if (key === 'Enter' && document.activeElement !== maxInput) { e.preventDefault(); $('start').click(); }
+      if (key === 'Enter' && document.activeElement !== maxInput && document.activeElement !== qInput) { e.preventDefault(); $('start').click(); }
       return;
     }
     if (screens.results.classList.contains('active')) {
@@ -1551,6 +1574,7 @@
 
   $('start').addEventListener('click', () => {
     const v = clampMax(maxInput.value); maxInput.value = String(v); setMax(v);
+    const qv = clampQ(qInput.value); qInput.value = String(qv); setQuestions(qv);
     try { audioCtx()?.resume?.(); } catch {}
     startRound();
   });

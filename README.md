@@ -2,7 +2,8 @@
 
 Creatures swoop in carrying a maths question — times tables, or a mix of `+` `−` `×` `÷` as you
 choose; type the right answer and the hero's beam zaps them before they reach her. Built for an
-eight-year-old working on **speed**: one round is 12 creatures with speed-tiered points, a combo
+eight-year-old working on **speed**: one round is 12 creatures by default (4–50 with the **Questions**
+stepper) with speed-tiered points, a combo
 streak, three hearts, and gems that buy outfits for the hero. Every visible element is a shop item,
 so the copy stays theme-neutral (no "night", no "bats") and works with any hero, beam, enemy or sky.
 
@@ -20,7 +21,8 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 ## How a round plays
 
 1. **Choose what to practise** — any combination of `+` `−` `×` `÷` (chips on the setup card; at
-   least one stays on), and **numbers up to** 2–50 with the stepper (or type a number).
+   least one stays on), **numbers up to** 2–50 and **questions** per round 4–50, both with a stepper
+   (or type a number). Both stick between rounds.
    Trivial facts are left out for every op (×1, ÷1, +1, −1, answers of 0).
    The gem shop is its own screen: tap the gem button beside **Start**; its back arrow returns here.
 2. A creature appears at the top with the question on its bubble and drifts down toward the hero.
@@ -28,7 +30,7 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
    **The swarm is earned by a winning streak, not by the clock:** a run of 3 right answers brings
    a second creature, 7 in a row a third — each with its own bubble, in its own lane. A wrong
    answer (or one that gets through) resets the streak: the extra creatures fly off and their
-   questions go back into the queue, so nothing is lost and the round still asks all 12.
+   questions go back into the queue, so nothing is lost and the round still asks every one.
 3. **Type the answer** on the screen keypad or your keyboard — the digits appear in the hero's
    speech bubble. The moment the typed number matches *any* live creature's question the bolt
    fires at that one; ✓ / Enter also submits. A correct entry lingers in the bubble, green, for
@@ -37,7 +39,7 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
    shows its own question.
 4. A wrong answer shakes the box, resets the streak, and the bat keeps coming. If a bat reaches
    Luna you lose one of **3 hearts**; lose them all and the patrol ends early.
-5. After 12 bats (or when the hearts run out): stars, score, accuracy, average time, the facts to
+5. After the last creature (or when the hearts run out): stars, score, accuracy, average time, the facts to
    practise, and the gems you earned.
 
 ### What the ops do with "numbers up to N"
@@ -52,9 +54,11 @@ Every number **printed in the question** stays ≤ N; the answer is not printed,
 | `×` | `7 × 8 =` | both factors 2…N (so the answer can reach N², e.g. 50 × 50 = 2500) |
 | `÷` | `24 ÷ 6 =` | every printed number stays within the limit: dividend 4…N, exact division, answer ≥ 2 (e.g. 24 ÷ 3, 24 ÷ 4, 24 ÷ 6, 24 ÷ 8 all appear) |
 
-A mixed selection splits the 12 questions evenly across the chosen ops (four ops → 3 each, shuffled),
-so a mixed round really covers every kind. Best scores are kept per **combination + number**
-(`× up to 10` and `× ÷ up to 10` are different records); a record from before the ops existed counts
+A mixed selection splits the round's questions evenly across the chosen ops (12 questions over four
+ops → 3 each, shuffled), so a mixed round really covers every kind. Best scores are kept per
+**combination + number + round length** (`× up to 10, 12 questions` and `× up to 10, 20 questions`
+are different records); records from before these settings existed count for the 12-question
+default, and the ×-only records also for that.
 for `×` alone.
 
 ## What makes it tick (the gamification)
@@ -65,7 +69,7 @@ for `×` alone.
 | **Combo** | A streak of 5+ multiplies points by **×1.5**; 10+ by **×2**. Flame counter in the HUD. |
 | **Hearts** | 3 per round. A creature that reaches the hero costs one and resets the streak. |
 | **Swarm** | Tied to the streak, never to time survived: 0–2 in a row → 1 creature, 3–6 → 2, 7+ → 3. Each extra creature stretches the descent pace ~22%, and a broken streak sends the extras home. |
-| **Stars** | ⭐⭐⭐ for 11–12 first-try with an average under 4 s, ⭐⭐ for 9+, otherwise ⭐. |
+| **Stars** | ⭐⭐⭐ for all but one right first try with an average under 4 s, ⭐⭐ for ≥75% right first try, otherwise ⭐ — thresholds scale with the round length. |
 | **Gems** | One per zapped creature, plus 2 for a 3-star round. Saved in `localStorage`. |
 | **Gem shop** | Its own screen (gem button beside Start, back arrow to return): spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
 | **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen (`Round complete!` → **Play again** / **Home**). |
@@ -153,7 +157,7 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
 
 ## Tuning it
 
-- `ROUND`, `MAX_HEARTS` and `MIN_MAX` sit at the top of `app.js`; `CATS` is the shop catalogue
+- `Q_DEFAULT`, `Q_MIN`, `Q_MAX`, `MAX_HEARTS` and `MIN_MAX` sit at the top of `app.js`; `CATS` is the shop catalogue
   (five categories, item ids, names, prices). Adding an item = add it to `CATS` and add a branch in
   the matching draw function (`drawCharacter`, `drawAccessory`, `drawBeam`, `drawEnemy`,
   `drawBackground`); the preview thumbnail is generated from the same code.
@@ -166,7 +170,7 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
 - Point tiers and star thresholds are in `correct()` and `endRound()`.
 - The number stepper is `.max-row` → `.custom-max` with `#max-minus` / `#max-input` / `#max-plus`;
   the op chips are the `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split
-  across ops is `splitCounts(ROUND, ops.length)` in `makeQuestions(limit)`.
+  across ops is `splitCounts(count, ops.length)` in `makeQuestions(limit, count)`.
 
 ## Notes for parents
 
