@@ -190,6 +190,9 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
 ## Notes for parents
 
 - Works on phones, tablets and desktops (portrait and landscape); big tap targets, no text keyboard needed.
+  On a big window the playfield fills the width and height — the stage, hero and creatures scale with it
+  (drawing scale `heroK`/`enemyK` up to 2.4×, `resize()`), while the HUD and the "N to go" row stay in a
+  1100 px centred column and the cards (setup, shop, results) remain a 520 px reading column.
 - Sound is one tap to mute and the choice is remembered.
 - No accounts, no ads, no tracking, no external requests — it runs offline once loaded.
 - The gem shop is the long game: a full round earns ~12–14 gems, so a new hero or sky roughly

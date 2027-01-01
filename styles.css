@@ -161,6 +161,11 @@ h1 .bolt {
   min-height: calc(100dvh - 20px);   /* no cap: on a tall desktop window the stage takes the height */
 }
 /* a physical keyboard is in use: the keypad goes away and the stage takes the space */
+/* the playfield uses the full window width; the text rows stay in a readable column */
+#game { max-width: none; }
+#game .hud, #game .log-row { width: 100%; max-width: 1100px; margin-left: auto; margin-right: auto; }
+#game .keypad { width: min(460px, 100%); }
+#game .pad-toggle { right: max(10px, calc((100% - 1100px) / 2 + 2px)); }   /* sits over "N to go" on wide screens */
 #game.no-keypad { grid-template-rows: auto minmax(var(--stage-min, 150px), 1fr) auto auto; }
 #game.no-keypad .keypad { display: none; }
 .kbd-hint { display: none; }
