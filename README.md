@@ -1,0 +1,134 @@
+# Star Zapper — a times-table arcade game
+
+Bats (or ghosts, owls, imps — you choose) swoop in carrying a multiplication question; type the
+right answer and a star bolt from the hero zaps them before they reach her. Built for an eight-year-old working on **speed**:
+one round is a short 12-bat "night patrol" with speed-tiered points, a combo streak, three hearts,
+and gems that buy outfits for Luna.
+
+Pure HTML/CSS/JS — no build step, no libraries, no network calls.
+
+<p align="center">
+  <img src="docs/setup.png" alt="setup screen with the dressing-up box" width="31%">
+  <img src="docs/play.png" alt="gameplay: bat with a question, bunny with a wand" width="31%">
+  <img src="docs/results.png" alt="results screen" width="31%">
+</p>
+
+## How a round plays
+
+1. **Pick the biggest number** in the questions — presets 5 / 10 / 12, or anything from 2 to 20.
+   Both factors stay inside that range; ×1 facts are left out (free points, not practice).
+2. A creature appears at the top with the question on its bubble and drifts down toward the hero.
+   Each one comes in a little faster than the last (about 8.8 s down to 4.3 s).
+   **The swarm is earned by a winning streak, not by the clock:** a run of 3 right answers brings
+   a second creature, 7 in a row a third — each with its own bubble, in its own lane. A wrong
+   answer (or one that gets through) resets the streak: the extra creatures fly off and their
+   questions go back into the queue, so nothing is lost and the round still asks all 12.
+3. **Type the answer** on the screen keypad or your keyboard — the digits appear in the hero's
+   speech bubble. The moment the typed number matches *any* live creature's question the bolt
+   fires at that one; ✓ / Enter also submits. A correct entry lingers in the bubble, green, for
+   `ANSWER_LINGER_MS` (1 s); a wrong one clears the bubble so she retypes from scratch. The
+   gold-rimmed bubble is the creature closest to the hero (deal with it first); every creature
+   shows its own question.
+4. A wrong answer shakes the box, resets the streak, and the bat keeps coming. If a bat reaches
+   Luna you lose one of **3 hearts**; lose them all and the patrol ends early.
+5. After 12 bats (or when the hearts run out): stars, score, accuracy, average time, the facts to
+   practise, and the gems you earned.
+
+## What makes it tick (the gamification)
+
+| Element | How it works |
+|---|---|
+| **Speed points** | First-try correct: **10** under 2 s, **8** under 3.5 s, **6** under 5 s, else **4**. A retry earns **1**. |
+| **Combo** | A streak of 5+ multiplies points by **×1.5**; 10+ by **×2**. Flame counter in the HUD. |
+| **Hearts** | 3 per round. A creature that reaches the hero costs one and resets the streak. |
+| **Swarm** | Tied to the streak, never to time survived: 0–2 in a row → 1 creature, 3–6 → 2, 7+ → 3. Each extra creature stretches the descent pace ~22%, and a broken streak sends the extras home. |
+| **Stars** | ⭐⭐⭐ for 11–12 first-try with an average under 4 s, ⭐⭐ for 9+, otherwise ⭐. |
+| **Gems** | One per zapped bat, plus 2 for a 3-star night. Saved in `localStorage`. |
+| **Gem shop** | Spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
+| **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen. |
+| **Reading the screen** | Questions live on the creatures' bubbles (no separate prompt row). Typed digits appear in the hero's bubble; an accepted answer stays there in green for a second so she can see what she entered, a rejected one empties the bubble for a fresh attempt. |
+| **Personal best** | Best score kept per "biggest number" setting. |
+| **Feel** | Bolt trail, bat poof, floating points, combo chime, heart-loss wobble, confetti on a 3-star or new-best night. Sound is mutable. |
+
+### The gem shop
+
+Everything visible in the scene is swappable, and each item has a live preview thumbnail in the shop:
+
+| Tab | Items (price in gems, first is free) |
+|---|---|
+| **Hero** | Luna · Cleo 10 · Fenn 14 · Mochi 18 · Soleil 26 |
+| **Hats** | None · Bow 6 · Daisy 8 · Wizard hat 12 · Halo 16 · Crown 24 |
+| **Beam** | Star · Heart 8 · Meteor 12 · Sparkle 14 · Rainbow 18 · Lightning 22 |
+| **Foes** | Bat · Ghost 10 · Owl 14 · Imp 20 |
+| **Sky** | Night · Sunset 8 · Meadow 10 · Space 12 · Aurora 16 |
+
+The hero, hat, beam, foe and sky are independent, so mixing a panda with a crown firing
+lightning at ghosts under an aurora costs you nothing extra. Owning everything costs 298 gems,
+about 22–25 full nights at the 12–14 earned per good round — the collection is the long game.
+A purchase equips immediately; tapping an owned item equips or unequips it. A wardrobe saved by
+the earlier version (bow/hat/crown only) is migrated into the Hats tab on first load.
+
+Nothing is sent anywhere. Best scores, gems, owned items, the sound preference and the last
+number used live in the browser's `localStorage`. The game pauses itself while the tab is hidden,
+so switching apps can't ambush her with a bat.
+
+## Run it locally
+
+With Docker (nginx serving the static files, bound to all interfaces):
+
+```bash
+docker compose up          # http://localhost:8099, or http://<this-machine's-ip>:8099 from a phone
+```
+
+or without compose:
+
+```bash
+docker build -t multiplication-sprint .
+docker run --rm -p 8099:80 multiplication-sprint
+```
+
+No Docker? Any static server works from this folder — for example `python3 -m http.server 8099`.
+
+## Host it for free on GitHub Pages
+
+Everything is static and uses relative paths, so there is no build or configuration.
+
+**Option A — deploy from a branch (two clicks):** push this folder to a repository, then
+**Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`,
+folder `/ (root)`. The game lands at `https://<your-username>.github.io/<repo>/`.
+
+**Option B — Actions workflow (included):** `.github/workflows/pages.yml` publishes on every push
+to `main`; choose **Source: GitHub Actions** once in Settings → Pages.
+
+## Files
+
+| File | Purpose |
+|---|---|
+| `index.html` | The three screens: setup + dressing-up box, play, results. |
+| `styles.css` | All layout and styling, including short-screen and reduced-motion rules. |
+| `app.js` | Canvas scene (sky, bats, bunny, bolts, particles), input, scoring, shop, sound, storage. |
+| `nginx.conf`, `Dockerfile`, `docker-compose.yml` | Local container preview on port 8099. |
+| `.github/workflows/pages.yml` | Publishes the folder to GitHub Pages on push. |
+| `docs/*.png` | The screenshots above. |
+
+## Tuning it
+
+- `ROUND`, `MAX_HEARTS` and `MIN_MAX` sit at the top of `app.js`; `CATS` is the shop catalogue
+  (five categories, item ids, names, prices). Adding an item = add it to `CATS` and add a branch in
+  the matching draw function (`drawCharacter`, `drawAccessory`, `drawBeam`, `drawEnemy`,
+  `drawBackground`); the preview thumbnail is generated from the same code.
+- Creature pace comes from `spawnEnemy()`: `base = Math.max(5000, 8800 - streak * 300)` ms, times
+  `(1 + 0.22 * (level - 1))`. So a broken streak also slows the next ones down.
+  Swarm steps live in `level()` (`streak >= 3` → 2, `>= 7` → 3, else 1). Extra creatures retreat in
+  `trimSwarm()`; the spawn lanes are the three fractions in `pickX()`.
+- Point tiers and star thresholds are in `correct()` and `endRound()`.
+- The preset buttons are the `.preset[data-max]` buttons in `index.html`.
+
+## Notes for parents
+
+- Works on phones, tablets and desktops (portrait and landscape); big tap targets, no text keyboard needed.
+- Sound is one tap to mute and the choice is remembered.
+- No accounts, no ads, no tracking, no external requests — it runs offline once loaded.
+- The gem shop is the long game: a full night earns ~12–14 gems, so a new hero or sky roughly
+  every night and the whole catalogue (298 gems) in about three weeks of daily play.
+- Nothing in the shop changes difficulty — it is purely cosmetic; the maths stays the same.

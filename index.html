@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#181040">
+<title>Star Zapper — times tables</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
+</head>
+<body>
+
+<!-- ───────────── setup ───────────── -->
+<section id="setup" class="screen active" aria-labelledby="title">
+  <div class="card setup-card">
+    <div class="mascot" aria-hidden="true">
+      <svg viewBox="0 0 24 24" class="bolt"><path d="M13.2 1.8 4.4 13.6h5.8L9.3 22.2l9.6-12.4h-6l.3-8z"/></svg>
+    </div>
+    <h1 id="title">Star <span class="accent">Zapper</span></h1>
+    <p class="lede">Creatures are swooping in with times-table questions. Zap them before they reach you!</p>
+
+    <h2 class="q-label">Biggest number in the questions?</h2>
+    <div class="presets" role="group" aria-label="Biggest number">
+      <button class="preset" data-max="5">Up to 5</button>
+      <button class="preset" data-max="10" aria-pressed="true">Up to 10</button>
+      <button class="preset" data-max="12">Up to 12</button>
+    </div>
+
+    <div class="custom-max">
+      <button class="step" id="max-minus" aria-label="smaller">−</button>
+      <label class="sr-only" for="max-input">Biggest number in the questions</label>
+      <input id="max-input" type="number" inputmode="numeric" min="2" max="20" value="10">
+      <button class="step" id="max-plus" aria-label="bigger">+</button>
+    </div>
+    <p class="max-hint">Pick a preset, or type any number from 2 to 20</p>
+
+    <div class="shop-wrap">
+      <div class="shop-head">
+        <span>Gem shop</span>
+        <span class="wallet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10l4 5-9 11L3 9l4-5z" fill="#7dd3fc" stroke="#38bdf8" stroke-width="1.3"/><path d="M3 9h18M9 9l3-5 3 5-3 11-3-11z" fill="none" stroke="#e0f2fe" stroke-width=".9"/></svg><b id="wallet-count">0</b></span>
+      </div>
+      <div id="shop-tabs" class="shop-tabs" role="tablist" aria-label="Shop categories"></div>
+      <div id="shop" class="shop" role="group" aria-label="Items"></div>
+    </div>
+
+    <div class="best-line" id="setup-best"></div>
+
+    <button class="primary" id="start">Start the night <span aria-hidden="true">→</span></button>
+    <p class="hint">Type your answer on the keypad or your keyboard. The quicker the zap, the more points.</p>
+  </div>
+</section>
+
+<!-- ───────────── game ───────────── -->
+<section id="game" class="screen" aria-labelledby="problem">
+  <header class="hud">
+    <button class="icon-btn" id="quit" aria-label="Back to start">✕</button>
+    <div class="hud-stat"><span class="hud-label">Score</span><strong id="hud-score">0</strong></div>
+    <div class="hud-stat"><span class="hud-label">Hearts</span><strong class="hearts" id="hud-hearts" aria-label="3 hearts left"></strong></div>
+    <div class="hud-stat"><span class="hud-label">Streak</span><strong class="streak-val"><span id="hud-streak">0</span>
+      <svg viewBox="0 0 24 24" class="flame" aria-hidden="true"><path d="M12.6 1.6c.4 3-1.3 4.4-2.6 6.2C8.4 9.8 8 11.6 8 13a4 4 0 0 0 8 0c0-1.4-.6-2.5-1.4-3.4-.6-.7-1.2-1.5-1.3-2.4 2.3 1.3 4.7 4 4.7 7.3A6 6 0 0 1 6 15c0-3.4 2.6-5.2 4.6-8.2.8-1.2 1.6-2.7 2-5.2z"/></svg></strong>
+    </div>
+    <button class="icon-btn" id="mute" aria-label="Toggle sound" aria-pressed="false"></button>
+  </header>
+
+  <div class="stage" id="stage">
+    <canvas id="scene" aria-hidden="true"></canvas>
+  </div>
+
+  <div class="log-row">
+    <div id="feedback" class="feedback" aria-live="assertive"></div>
+    <span class="bats-left" id="bats-left">12 to go</span>
+  </div>
+  <div class="progress-track" aria-hidden="true"><div id="progress-fill"></div></div>
+
+  <p class="sr-only" id="problem" aria-live="polite"></p>
+  <p class="sr-only" aria-live="polite"><span id="answer-text"></span></p>
+
+  <div class="keypad" role="group" aria-label="Number pad">
+    <button class="key" data-key="7">7</button>
+    <button class="key" data-key="8">8</button>
+    <button class="key" data-key="9">9</button>
+    <button class="key" data-key="4">4</button>
+    <button class="key" data-key="5">5</button>
+    <button class="key" data-key="6">6</button>
+    <button class="key" data-key="1">1</button>
+    <button class="key" data-key="2">2</button>
+    <button class="key" data-key="3">3</button>
+    <button class="key fn" data-key="del" aria-label="Delete digit">⌫</button>
+    <button class="key" data-key="0">0</button>
+    <button class="key fn ok" data-key="ok" aria-label="Check answer">✓</button>
+  </div>
+</section>
+
+<!-- ───────────── results ───────────── -->
+<section id="results" class="screen" aria-labelledby="results-title">
+  <div class="card results-card">
+    <h1 id="results-title">Night patrol done!</h1>
+    <div class="stars" id="stars" aria-label="Stars"></div>
+    <p class="star-legend" id="star-legend">3 stars: 11+ right first try, under 4s average</p>
+    <div class="score-big"><span id="final-score">0</span> <small>points</small></div>
+    <div class="new-best" id="new-best" hidden>★ New best!</div>
+
+    <div class="stats-grid">
+      <div><span>Bats zapped</span><strong id="res-zapped">0</strong></div>
+      <div><span>Correct first try</span><strong id="res-accuracy">0/12</strong></div>
+      <div><span>Average time</span><strong id="res-avg">0.0s</strong></div>
+      <div><span>Gems earned</span><strong id="res-stars-earned">+0</strong></div>
+    </div>
+
+    <div id="tricky-wrap" class="tricky-wrap">
+      <h2>Ones to practise</h2>
+      <div id="tricky" class="tricky"></div>
+    </div>
+
+    <div class="result-actions">
+      <button class="primary" id="again">Play again</button>
+      <button class="ghost" id="change">Change numbers</button>
+    </div>
+  </div>
+</section>
+
+<canvas id="confetti" aria-hidden="true"></canvas>
+<script src="app.js"></script>
+</body>
+</html>
