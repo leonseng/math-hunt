@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Debug-chat bridge for the Star Zapper game (temporary developer aid).
+"""Debug-chat bridge for the Maths Sprint game (temporary developer aid).
 
 Listens on 0.0.0.0:8098. The game's debug chat bubble POSTs JSON here:
 
@@ -29,7 +29,7 @@ PORT = int(os.environ.get("DEBUG_BRIDGE_PORT", "8098"))
 TIMEOUT = int(os.environ.get("DEBUG_BRIDGE_TIMEOUT", "300"))
 
 PROMPT = """You are the research-assistant answering one message sent from the in-game debug chat of the
-Star Zapper multiplication game (repo: ~/dev/multiplication-sprint). Leon is on his phone; this is
+Maths Sprint game (repo: ~/dev/multiplication-sprint). Leon is on his phone; this is
 his own assistant talking back into the game UI, so reply as yourself, briefly.
 
 His message:

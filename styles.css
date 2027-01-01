@@ -152,6 +152,13 @@ h1 { font-size: clamp(25px, 6.8vw, 32px); margin: 6px 0 2px; letter-spacing: -.5
   height: auto;
   min-height: min(calc(100dvh - 20px), 960px);
 }
+/* a physical keyboard is in use: the keypad goes away and the stage takes the space */
+#game.no-keypad { grid-template-rows: auto minmax(var(--stage-min, 150px), 1fr) auto auto; }
+#game.no-keypad .keypad { display: none; }
+.kbd-hint { display: none; }
+#game.no-keypad .kbd-hint {
+  display: inline; position: absolute; left: 4px; top: 2px; font-size: 11px; font-weight: 700; color: #c9c2ee;
+}
 .hud { display: flex; align-items: center; gap: 6px; }
 .hud-stat { flex: 1; text-align: center; }
 .hud-label { display: block; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; opacity: .72; }

@@ -1,10 +1,10 @@
-# Star Zapper — a times-table arcade game
+# Maths Sprint — a `+` `−` `×` `÷` arcade game
 
-Bats (or ghosts, owls, imps — you choose) swoop in carrying a maths question — times tables,
-or a mix of `+` `−` `×` `÷` as you choose; type the right answer and a star bolt from the hero
-zaps them before they reach her. Built for an eight-year-old working on **speed**:
-one round is a short 12-bat "night patrol" with speed-tiered points, a combo streak, three hearts,
-and gems that buy outfits for Luna.
+Creatures swoop in carrying a maths question — times tables, or a mix of `+` `−` `×` `÷` as you
+choose; type the right answer and the hero's beam zaps them before they reach her. Built for an
+eight-year-old working on **speed**: one round is 12 creatures with speed-tiered points, a combo
+streak, three hearts, and gems that buy outfits for the hero. Every visible element is a shop item,
+so the copy stays theme-neutral (no "night", no "bats") and works with any hero, beam, enemy or sky.
 
 Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 
@@ -53,7 +53,7 @@ Every number **printed in the question** stays ≤ N; the answer is not printed,
 | `÷` | `24 ÷ 6 =` | every printed number stays within the limit: dividend 4…N, exact division, answer ≥ 2 (e.g. 24 ÷ 3, 24 ÷ 4, 24 ÷ 6, 24 ÷ 8 all appear) |
 
 A mixed selection splits the 12 questions evenly across the chosen ops (four ops → 3 each, shuffled),
-so a mixed night really covers every kind. Best scores are kept per **combination + number**
+so a mixed round really covers every kind. Best scores are kept per **combination + number**
 (`× up to 10` and `× ÷ up to 10` are different records); a record from before the ops existed counts
 for `×` alone.
 
@@ -66,12 +66,13 @@ for `×` alone.
 | **Hearts** | 3 per round. A creature that reaches the hero costs one and resets the streak. |
 | **Swarm** | Tied to the streak, never to time survived: 0–2 in a row → 1 creature, 3–6 → 2, 7+ → 3. Each extra creature stretches the descent pace ~22%, and a broken streak sends the extras home. |
 | **Stars** | ⭐⭐⭐ for 11–12 first-try with an average under 4 s, ⭐⭐ for 9+, otherwise ⭐. |
-| **Gems** | One per zapped bat, plus 2 for a 3-star night. Saved in `localStorage`. |
+| **Gems** | One per zapped creature, plus 2 for a 3-star round. Saved in `localStorage`. |
 | **Gem shop** | Its own screen (gem button beside Start, back arrow to return): spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
-| **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen. |
+| **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen (`Round complete!` → **Play again** / **Home**). |
 | **Reading the screen** | Questions live on the creatures' bubbles (no separate prompt row). Typed digits appear in the hero's bubble; an accepted answer stays there in green for a second so she can see what she entered, a rejected one empties the bubble for a fresh attempt. |
+| **Physical keyboard** | No browser API says "a keyboard is attached", so it is inferred: a device with no touch input hides the on-screen keypad and gives the stage the whole height (a small `⌨ type the answer` hint appears); a hardware key press on a touch device hides the keypad too (tablet + keyboard case), and a finger on the glass brings it back. |
 | **Personal best** | Best score kept per **ops combination + numbers-up-to** setting. |
-| **Feel** | Bolt trail, bat poof, floating points, combo chime, heart-loss wobble, confetti on a 3-star or new-best night. Sound is mutable. |
+| **Feel** | Beam trail, creature poof, floating points, combo chime, heart-loss wobble, confetti on a 3-star or new-best round. Sound is mutable. |
 
 ### The gem shop
 
@@ -87,7 +88,7 @@ Everything visible in the scene is swappable, and each item has a live preview t
 
 The hero, hat, beam, foe and sky are independent, so mixing a panda with a crown firing
 lightning at ghosts under an aurora costs you nothing extra. Owning everything costs 298 gems,
-about 22–25 full nights at the 12–14 earned per good round — the collection is the long game.
+about 22–25 full rounds at the 12–14 earned per good round — the collection is the long game.
 A purchase equips immediately; tapping an owned item equips or unequips it. A wardrobe saved by
 the earlier version (bow/hat/crown only) is migrated into the Hats tab on first load.
 
@@ -170,6 +171,6 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
 - Works on phones, tablets and desktops (portrait and landscape); big tap targets, no text keyboard needed.
 - Sound is one tap to mute and the choice is remembered.
 - No accounts, no ads, no tracking, no external requests — it runs offline once loaded.
-- The gem shop is the long game: a full night earns ~12–14 gems, so a new hero or sky roughly
-  every night and the whole catalogue (298 gems) in about three weeks of daily play.
+- The gem shop is the long game: a full round earns ~12–14 gems, so a new hero or sky roughly
+  every round and the whole catalogue (298 gems) in about three weeks of daily play.
 - Nothing in the shop changes difficulty — it is purely cosmetic; the maths stays the same.

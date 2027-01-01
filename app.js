@@ -1,4 +1,4 @@
-/* Star Zapper — a times-table arcade game.
+/* Maths Sprint — an arcade for + − × ÷.
    No dependencies. Canvas scene + DOM controls; state is in memory, a few keys in localStorage. */
 (() => {
   'use strict';
@@ -1477,6 +1477,30 @@
   document.querySelectorAll('.key').forEach((btn) => {
     btn.addEventListener('click', () => pressKey(btn.dataset.key));
   });
+
+  /* ---------- physical keyboard: hide the on-screen keypad while one is in use ----------
+     The web has no "is a keyboard attached?" API, so this is behavioural:
+     - a device with no touch input at all (a laptop / desktop) starts in keyboard mode;
+     - on a touch device the keypad is shown, but the first hardware key press hides it
+       (covers a tablet with a keyboard case);
+     - a finger on the glass (touchstart) brings the keypad back. */
+  let keypadShown = null;
+  function useKeypad(show) {
+    if (show === keypadShown) return;
+    keypadShown = show;
+    screens.game.classList.toggle('no-keypad', !show);
+    if (screens.game.classList.contains('active')) requestAnimationFrame(resize);
+  }
+  const touchFirst = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
+  useKeypad(touchFirst);
+
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const tag = (e.target && e.target.tagName) || '';
+    if (tag === 'INPUT' || tag === 'TEXTAREA') return;       // typing a number in the limit box
+    if (/^[0-9]$/.test(e.key) || e.key === 'Enter' || e.key === 'Backspace') useKeypad(false);
+  }, true);
+  window.addEventListener('touchstart', () => useKeypad(true), { passive: true, capture: true });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
