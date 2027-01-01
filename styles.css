@@ -63,7 +63,7 @@ h1 .bolt {
 
 /* one label style and one spacing scale for the whole form:
    block → 24 · label → control → 10 · action row → 26 */
-.q-label { font-size: 15px; line-height: 1.2; margin: 24px 0 0; text-align: left; }
+.q-label { font-size: 15px; font-weight: 800; line-height: 1.2; color: var(--ink); margin: 24px 0 0; text-align: left; }
 
 /* ---------- setup ---------- */
 .ops { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 10px; }
