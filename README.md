@@ -108,8 +108,24 @@ to `main`; choose **Source: GitHub Actions** once in Settings → Pages.
 | `styles.css` | All layout and styling, including short-screen and reduced-motion rules. |
 | `app.js` | Canvas scene (sky, bats, bunny, bolts, particles), input, scoring, shop, sound, storage. |
 | `nginx.conf`, `Dockerfile`, `docker-compose.yml` | Local container preview on port 8099. |
+| `debug-chat.js`, `debug-bridge.py` | Temporary debug chat overlay and its bridge (see below). |
 | `.github/workflows/pages.yml` | Publishes the folder to GitHub Pages on push. |
 | `docs/*.png` | The screenshots above. |
+
+## Debug chat (temporary, development only)
+
+A floating chat bubble so bugs and screenshots can be sent to the assistant that maintains this
+repo straight from the phone (Telegram chat can't take pasted screenshots).
+
+- **Turn it on:** open the game once with `?chat=1` (e.g. `http://<host>:8099/?chat=1`). It is
+  remembered in `localStorage`. Turn it off from the panel's **Hide** button or `?chat=0`.
+- **Run the bridge** on the machine serving the game: `python3 debug-bridge.py` (port **8098**,
+  all interfaces). It answers by running a one-shot `hermes -p research-assistant -z ...` turn, so
+  it needs this machine's Hermes install. Stop it with Ctrl-C.
+- **What is sent** per message: the text, the last few bubbles, a JSON snapshot of the visible
+  state and layout boxes, and the game canvas as PNG. No auth — LAN use only.
+- **Remove it:** delete `debug-chat.js`, `debug-bridge.py`, and the `<script src="debug-chat.js">`
+  line in `index.html`. Nothing in the game depends on any of it.
 
 ## Tuning it
 
