@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Debug-chat bridge for the Math Hunt game (temporary developer aid).
+"""Debug-chat bridge for the Math Hunt game (developer aid — not part of the site).
 
 Listens on 0.0.0.0:8098. The game's debug chat bubble POSTs JSON here:
 
@@ -17,7 +17,6 @@ import base64
 import json
 import os
 import subprocess
-import sys
 import time
 from datetime import datetime, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer

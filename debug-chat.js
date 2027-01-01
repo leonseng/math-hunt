@@ -1,25 +1,37 @@
-/* Debug chat — a temporary developer aid.
-   OFF unless enabled: open the game with ?chat=1 once (persisted), or call DebugChat.enable().
-   Turn it off from the panel's "Hide" button or with ?chat=0.
-   It talks to debug-bridge.py on port 8098 of the same host, which answers via a one-shot
-   `hermes -p research-assistant -z ...` run (the same assistant that maintains this repo).
-   To remove the feature entirely: delete this file and the <script src="debug-chat.js"> tag. */
+/* Debug chat — a developer aid that never ships to players.
+
+   It is only loaded when the page is opened with ?chat=1, or after it has been enabled once in
+   this browser (localStorage 'msprint.debugChat' = '1'); see the loader snippet at the bottom of
+   index.html. It only runs on plain http:// (a GitHub Pages https site can't reach the bridge
+   anyway and stays clean).
+
+   Messages go to debug-bridge.py on port 8098 of the same host, which answers with a one-shot
+   `hermes -p research-assistant -z ...` run (the assistant that maintains this repo).
+   Turn it off with the panel's Hide button or ?chat=0.
+   Remove the feature: delete this file, debug-bridge.py and the loader snippet in index.html. */
 (() => {
   'use strict';
 
   const KEY = 'msprint.debugChat';
-  const params = new URLSearchParams(location.search);
-  if (params.get('chat') === '1') localStorage.setItem(KEY, '1');
-  if (params.get('chat') === '0') localStorage.removeItem(KEY);
-
   const BRIDGE = `${location.protocol}//${location.hostname}:8098/api/chat`;
-  const errs = [];
-  window.addEventListener('error', (e) => errs.push(String(e.message || e)));
-  window.addEventListener('unhandledrejection', (e) => errs.push('unhandled: ' + String(e.reason)));
+  const params = new URLSearchParams(location.search);
 
-  const enabled = () => localStorage.getItem(KEY) === '1';
+  if (location.protocol !== 'http:') return;                 // https (GitHub Pages): never
+  if (params.get('chat') === '0') {
+    try { localStorage.removeItem(KEY); } catch {}
+    return;
+  }
+  if (params.get('chat') === '1') { try { localStorage.setItem(KEY, '1'); } catch {} }
 
-  /* ---------- state collection ---------- */
+  const enabled = () => {
+    try { return localStorage.getItem(KEY) === '1'; } catch { return false; }
+  };
+
+  /* ---------- what we know about the page ---------- */
+  const errors = [];
+  addEventListener('error', (e) => errors.push(String(e.message || e)));
+  addEventListener('unhandledrejection', (e) => errors.push('unhandled: ' + String(e.reason)));
+
   const text = (id) => (document.getElementById(id)?.textContent || '').trim();
   const rect = (sel) => {
     const el = document.querySelector(sel);
@@ -38,7 +50,10 @@
       },
       question: text('problem'), typed: text('answer-text'), feedback: text('feedback'),
       toGo: text('bats-left'),
-      results: { stars: document.getElementById('stars')?.getAttribute('aria-label'), score: text('final-score'), zapped: text('res-zapped'), accuracy: text('res-accuracy') },
+      results: {
+        stars: document.getElementById('stars')?.getAttribute('aria-label'),
+        score: text('final-score'), zapped: text('res-zapped'), slips: text('res-slips'),
+      },
       settings: {
         max: localStorage.getItem('msprint.max'), gems: localStorage.getItem('msprint.gems'),
         sound: localStorage.getItem('msprint.sound'), equipped: localStorage.getItem('msprint.equipped'),
@@ -46,16 +61,19 @@
         questions: localStorage.getItem('msprint.questions'),
       },
       viewport: { w: innerWidth, h: innerHeight, dpr: window.devicePixelRatio || 1 },
-      layout: { panel: rect('#game'), hud: rect('.hud'), stage: rect('.stage'), logRow: rect('.log-row'), progress: rect('.progress-track'), keypad: rect('.keypad'), keypadFirstRow: rect('.keypad .key') },
-      errors: errs.slice(-5),
+      layout: {
+        panel: rect('#game'), hud: rect('.hud'), stage: rect('.stage'), logRow: rect('.log-row'),
+        progress: rect('.progress-track'), keypad: rect('.keypad'), keypadFirstRow: rect('.keypad .key'),
+      },
+      errors: errors.slice(-5),
     };
   }
 
-  function snapshot() {
+  const snapshot = () => {
     try { return document.getElementById('scene')?.toDataURL('image/png') || null; } catch { return null; }
-  }
+  };
 
-  /* ---------- UI ---------- */
+  /* ---------- the bubble ---------- */
   const CSS = `
   #dbg-fab { position: fixed; right: 8px; top: 46%; transform: translateY(-50%); z-index: 60;
     width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
@@ -80,12 +98,14 @@
   .dbg-form button:disabled { opacity: .5; }
   .dbg-foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 0 10px 8px; font-size: 11px; color: #c9c2ee; }
   .dbg-foot label { display: inline-flex; align-items: center; gap: 5px; }
-  .dbg-status { opacity: .85; }
+  .dbg-status { opacity: .9; }
   `;
 
-  let ui = null;
+  let ui = null;        // { fab, panel } while the bubble exists
 
   function build() {
+    if (ui) return;
+
     const style = document.createElement('style');
     style.id = 'dbg-style';
     style.textContent = CSS;
@@ -109,74 +129,87 @@
       </div>
       <div class="dbg-list" id="dbg-list"></div>
       <form class="dbg-form" id="dbg-form">
-        <textarea id="dbg-input" rows="2" placeholder="What is wrong / what should change?"></textarea>
+        <textarea id="dbg-input" rows="2" maxlength="1000" placeholder="What is wrong / what should change?"></textarea>
         <button type="submit" id="dbg-send">Send</button>
       </form>
       <div class="dbg-foot">
         <label><input type="checkbox" id="dbg-shot" checked> attach game screen</label>
         <span class="dbg-status" id="dbg-status"></span>
       </div>`;
-    document.body.appendChild(fab);
-    document.body.appendChild(panel);
+    document.body.append(fab, panel);
 
     const list = panel.querySelector('#dbg-list');
     const input = panel.querySelector('#dbg-input');
     const sendBtn = panel.querySelector('#dbg-send');
     const status = panel.querySelector('#dbg-status');
     const shotBox = panel.querySelector('#dbg-shot');
-    const history = [];
+    const history = [];           // last few turns, oldest first
+    let sending = false;
 
     const add = (who, msg) => {
       const d = document.createElement('div');
       d.className = 'dbg-msg ' + who;
       d.textContent = msg;
-      list.appendChild(d);
+      list.append(d);
       list.scrollTop = list.scrollHeight;
-      history.push({ role: who === 'me' ? 'user' : who === 'bot' ? 'assistant' : 'system', text: msg });
+      history.push({ who, msg });
       if (history.length > 12) history.shift();
     };
+
+    const transcriptOf = () => history
+      .filter((m) => m.who !== 'sys')
+      .map((m) => `${m.who === 'me' ? 'Leon' : 'assistant'}: ${m.msg}`)
+      .join('\n');
 
     fab.addEventListener('click', () => {
       panel.hidden = !panel.hidden;
       if (!panel.hidden) { input.focus(); list.scrollTop = list.scrollHeight; }
     });
     panel.querySelector('#dbg-close').addEventListener('click', () => { panel.hidden = true; });
-    panel.querySelector('#dbg-hide').addEventListener('click', () => {
-      localStorage.removeItem(KEY);
-      teardown();
-    });
+    panel.querySelector('#dbg-hide').addEventListener('click', () => setEnabled(false));
 
-    panel.querySelector('#dbg-form').addEventListener('submit', async (e) => {
-      e.preventDefault();
+    panel.querySelector('#dbg-form').addEventListener('submit', async (ev) => {
+      ev.preventDefault();
       const msg = input.value.trim();
-      if (!msg) return;
+      if (!msg || sending) return;
+
+      const transcript = transcriptOf();
       input.value = '';
       add('me', msg);
+      sending = true;
       sendBtn.disabled = true;
       status.textContent = 'sending…';
-      const transcript = history.slice(0, -1).slice(-6).map((m) => `${m.role}: ${m.text}`).join('\n');
-      const payload = {
-        text: msg,
-        transcript,
-        image: shotBox.checked ? snapshot() : null,
-        state: collectState(),
-        when: new Date().toISOString(),
-      };
+
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 300000);      // the one-shot answer can take minutes
       try {
-        const res = await fetch(BRIDGE, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) });
+        const res = await fetch(BRIDGE, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          signal: abort.signal,
+          body: JSON.stringify({
+            text: msg, transcript, state: collectState(),
+            image: shotBox.checked ? snapshot() : null,
+          }),
+        });
         const data = await res.json().catch(() => ({}));
-        if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
         add('bot', data.reply || '(empty reply)');
         status.textContent = data.took ? `${data.took.toFixed(1)}s` : 'done';
       } catch (err) {
-        add('sys', 'Bridge unreachable: ' + (err && err.message ? err.message : err) + ' — is debug-bridge.py running on this machine?');
+        add('sys', err?.name === 'AbortError'
+          ? 'No answer after 5 minutes — is debug-bridge.py running on port 8098?'
+          : `Bridge unreachable (${err?.message || err}) — is debug-bridge.py running on port 8098?`);
+        if (!input.value) input.value = msg;                      // give the text back
         status.textContent = 'error';
       } finally {
+        clearTimeout(timer);
+        sending = false;
         sendBtn.disabled = false;
       }
     });
 
-    add('sys', 'Debug chat on. This is you (research-assistant) on the other end — send bugs, questions or screenshots.');
+    add('sys', 'Debug chat on — messages go to the assistant that maintains this repo.');
     ui = { fab, panel };
   }
 
@@ -187,10 +220,12 @@
     ui = null;
   }
 
-  window.DebugChat = {
-    enable() { localStorage.setItem(KEY, '1'); if (!ui) build(); },
-    disable() { teardown(); localStorage.removeItem(KEY); },
-  };
+  function setEnabled(on) {
+    try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch {}
+    if (on) build(); else teardown();
+  }
+
+  window.DebugChat = { enable: () => setEnabled(true), disable: () => setEnabled(false), get enabled() { return enabled(); } };
 
   if (enabled()) build();
 })();

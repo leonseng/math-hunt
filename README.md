@@ -162,13 +162,18 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
 
 - **Turn it on:** open the game once with `?chat=1` (e.g. `http://<host>:8099/?chat=1`). It is
   remembered in `localStorage`. Turn it off from the panel's **Hide** button or `?chat=0`.
+- **It never loads otherwise:** `index.html` only fetches `debug-chat.js` when `?chat=1` is in the
+  URL or the flag is already set in that browser, and the script itself bails out on any non-`http:`
+  page (so a GitHub Pages deployment never shows it). The Pages workflow also leaves
+  `debug-chat.js`, `debug-bridge.py`, `docs/`, the README and the Docker files out of the deployed
+  artifact (`_site/`), so players only get `index.html`, `styles.css`, `app.js`.
 - **Run the bridge** on the machine serving the game: `python3 debug-bridge.py` (port **8098**,
   all interfaces). It answers by running a one-shot `hermes -p research-assistant -z ...` turn, so
   it needs this machine's Hermes install. Stop it with Ctrl-C.
 - **What is sent** per message: the text, the last few bubbles, a JSON snapshot of the visible
   state and layout boxes, and the game canvas as PNG. No auth — LAN use only.
-- **Remove it:** delete `debug-chat.js`, `debug-bridge.py`, and the `<script src="debug-chat.js">`
-  line in `index.html`. Nothing in the game depends on any of it.
+- **Remove it:** delete `debug-chat.js`, `debug-bridge.py`, and the loader `<script>` snippet at the
+  bottom of `index.html`. Nothing in the game depends on any of it.
 
 ## Tuning it
 

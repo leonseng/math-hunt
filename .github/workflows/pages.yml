@@ -22,9 +22,17 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+      - name: Stage the site (player files only)
+        run: |
+          mkdir -p _site
+          rsync -a \
+            --exclude '.git' --exclude '.github' --exclude 'docs' --exclude '.debug-chat' \
+            --exclude 'README.md' --exclude 'Dockerfile' --exclude 'nginx.conf' --exclude 'docker-compose.yml' \
+            --exclude 'debug-chat.js' --exclude 'debug-bridge.py' --exclude '.gitignore' --exclude '_site' \
+            ./ _site/
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
-          path: .
+          path: _site
       - id: deployment
         uses: actions/deploy-pages@v4
