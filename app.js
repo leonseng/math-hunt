@@ -319,7 +319,16 @@
     DPR = Math.min(2, window.devicePixelRatio || 1);
     canvas.width = Math.round(W * DPR); canvas.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    if (G) { G.heroK = clamp(H / 430, 0.46, 1); G.enemyK = clamp(H / 430, 0.52, 1); }
+    if (G) {
+      G.heroK = clamp(H / 430, 0.46, 1); G.enemyK = clamp(H / 430, 0.52, 1);
+      // the stage can change height mid-round (keypad toggled): re-anchor falling creatures to
+      // the new floor, otherwise they keep their old target below the stage
+      for (const e of G.enemies) {
+        if (!e.alive || e.resolved || e.popped) continue;
+        e.ty = targetY() - e.tyOff;
+        e.y = lerp(e.y0, e.ty, e.p);
+      }
+    }
   }
   window.addEventListener('resize', () => { resize(); });
 
@@ -405,11 +414,11 @@
     const n = level();
     const base = Math.max(5000, 8800 - G.streak * 300);    // longer streak = faster, but calmer after a slip
     const dur = Math.round(base * (1 + 0.22 * (n - 1)));   // more of them = more time for each
-    const x0 = pickX();
+    const x0 = pickX(), tyOff = Math.random() * 14;
     G.enemies.push({
       id: ++G.seq, q, op: q.op,
       a: q.a, b: q.b, text: q.text, answer: q.answer,
-      x0, x: x0, y0: 96, y: 96, ty: targetY() - Math.random() * 14, p: 0,
+      x0, x: x0, y0: 96, y: 96, ty: targetY() - tyOff, tyOff, p: 0,
       // if the tab is hidden the loop is paused; treat this one as starting at the pause moment
       t0: (document.hidden && G.pausedAt) ? G.pausedAt : performance.now(), dur,
       alive: true, hadWrong: false, retreating: false, gone: false, retreatAt: 0, retreatP: 0,
@@ -1556,4 +1565,7 @@
 
 
   renderShop();
+
+  // read-only accessor for tests / the debug chat; nothing in the game reads it
+  window.__msGame = () => G;
 })();

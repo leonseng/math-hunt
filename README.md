@@ -70,7 +70,7 @@ for `×` alone.
 | **Gem shop** | Its own screen (gem button beside Start, back arrow to return): spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
 | **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen (`Round complete!` → **Play again** / **Home**). |
 | **Reading the screen** | Questions live on the creatures' bubbles (no separate prompt row). Typed digits appear in the hero's bubble; an accepted answer stays there in green for a second so she can see what she entered, a rejected one empties the bubble for a fresh attempt. |
-| **Keypad ↔ keyboard** | No browser API says "a keyboard is attached", so it is inferred: a device with no touch input hides the on-screen keypad and gives the stage the whole height (a small `⌨ type the answer` hint appears); a hardware key press on a touch device hides the keypad too (tablet + keyboard case), and a finger on the glass brings it back. The round button in the stage's lower-right corner toggles the keypad by hand and that choice wins from then on (stored in `msprint.keypad`, kept between games and reloads). |
+| **Keypad ↔ keyboard** | No browser API says "a keyboard is attached", so it is inferred: a device with no touch input hides the on-screen keypad and gives the stage the whole height (a small `⌨ type the answer` hint appears); a hardware key press on a touch device hides the keypad too (tablet + keyboard case), and a finger on the glass brings it back. The round button in the stage's lower-right corner toggles the keypad by hand and that choice wins from then on (stored in `msprint.keypad`, kept between games and reloads). Toggling it mid-round re-anchors falling creatures to the new floor — a creature's arrival is timed (`dur` seconds from spawn, 8.8 s down to 5 s by streak, ×1.22 per extra swarm member), not distance-based, so the stage height never changes the difficulty. |
 | **Personal best** | Best score kept per **ops combination + numbers-up-to** setting; shown as ★ New best! on the results screen (the start card doesn't print it). |
 | **Feel** | Beam trail, creature poof, floating points, combo chime, heart-loss wobble, confetti on a 3-star or new-best round. Sound is mutable. |
 
@@ -161,6 +161,8 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
   `(1 + 0.22 * (level - 1))`. So a broken streak also slows the next ones down.
   Swarm steps live in `level()` (`streak >= 3` → 2, `>= 7` → 3, else 1). Extra creatures retreat in
   `trimSwarm()`; the spawn lanes are the three fractions in `pickX()`.
+- `window.__msGame()` is a read-only accessor for the live round state (used by browser tests / the
+  debug chat); nothing in the game reads it.
 - Point tiers and star thresholds are in `correct()` and `endRound()`.
 - The number stepper is `.max-row` → `.custom-max` with `#max-minus` / `#max-input` / `#max-plus`;
   the op chips are the `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split
