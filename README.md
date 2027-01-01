@@ -132,16 +132,21 @@ docker run --rm -p 8099:80 multiplication-sprint
 
 No Docker? Any static server works from this folder — for example `python3 -m http.server 8099`.
 
-## Host it for free on GitHub Pages
+## Hosting (Cloudflare Workers static assets)
 
-Everything is static and uses relative paths, so there is no build or configuration.
+Everything is static; Cloudflare only needs a folder of files plus one tiny Worker for the path prefix.
 
-**Option A — deploy from a branch (two clicks):** push this folder to a repository, then
-**Settings → Pages → Build and deployment → Source: Deploy from a branch**, branch `main`,
-folder `/ (root)`. The game lands at `https://<your-username>.github.io/<repo>/`.
-
-**Option B — Actions workflow (included):** `.github/workflows/pages.yml` publishes on every push
-to `main`; choose **Source: GitHub Actions** once in Settings → Pages.
+- `build.sh` stages the player files (`index.html`, `styles.css`, `app.js`, `.nojekyll`) into `_site/`.
+- `wrangler.jsonc` deploys that folder as static assets (binding `ASSETS`), with `worker.js` in front and the
+  route `apps.leonseng.com/math-hunt*`.
+- `worker.js` serves the site at **https://apps.leonseng.com/math-hunt/** (301 from `/math-hunt` so relative
+  asset URLs resolve). Because it only claims the `/math-hunt*` path, other apps can sit on other prefixes of
+  the same hostname; on any other hostname pointed at the Worker (e.g. `mathhunt.leonseng.com`) it serves from `/`.
+- The repo is connected to the Cloudflare Workers project `math-hunt` (Workers Builds): every push to `main`
+  runs `sh build.sh` then `npx wrangler deploy`. Locally: `sh build.sh && npx wrangler deploy` (or
+  `npx wrangler dev` to preview — `curl -H 'Host: apps.leonseng.com' http://127.0.0.1:8787/math-hunt/`).
+- `apps.leonseng.com` needs a proxied DNS record in the `leonseng.com` zone (a placeholder such as `AAAA 100::`
+  is enough — Worker routes match on it) unless another Worker owns that hostname.
 
 ## Files
 
@@ -151,7 +156,7 @@ to `main`; choose **Source: GitHub Actions** once in Settings → Pages.
 | `styles.css` | All layout and styling, including short-screen and reduced-motion rules. |
 | `app.js` | Canvas scene (sky, bats, bunny, bolts, particles), input, scoring, shop, sound, storage. |
 | `nginx.conf`, `Dockerfile`, `docker-compose.yml` | Local container preview on port 8099. |
-| `.github/workflows/pages.yml` | Publishes the folder to GitHub Pages on push. |
+| `build.sh`, `wrangler.jsonc`, `worker.js` | Cloudflare deploy: stage `_site/`, static-assets config, path-prefix Worker. |
 | `docs/*.png` | The screenshots above. |
 
 ## Tuning it

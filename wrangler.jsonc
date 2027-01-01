@@ -1,10 +1,16 @@
 {
   // Cloudflare Workers project for the game (Workers Builds, Git connected to leonseng/math-hunt).
   // `sh build.sh` stages the player files into ./_site; `npx wrangler deploy` uploads that folder
-  // as a static-assets Worker — no Worker script, no runtime code.
+  // as static assets (binding ASSETS) and worker.js serves it under /math-hunt/ on
+  // apps.leonseng.com, leaving the rest of that hostname free for other apps.
   "name": "math-hunt",
-  "compatibility_date": "2027-01-01",
+  "main": "worker.js",
+  "compatibility_date": "2026-12-31",
   "assets": {
-    "directory": "./_site"
-  }
+    "directory": "./_site",
+    "binding": "ASSETS"
+  },
+  "routes": [
+    { "pattern": "apps.leonseng.com/math-hunt*", "zone_name": "leonseng.com" }
+  ]
 }
