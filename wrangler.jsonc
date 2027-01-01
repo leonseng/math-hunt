@@ -11,6 +11,8 @@
     "binding": "ASSETS"
   },
   "routes": [
-    { "pattern": "apps.leonseng.com/math-hunt*", "zone_name": "leonseng.com" }
+    // the bare path (worker.js redirects it to /math-hunt/) and everything under it
+    { "pattern": "apps.leonseng.com/math-hunt", "zone_name": "leonseng.com" },
+    { "pattern": "apps.leonseng.com/math-hunt/*", "zone_name": "leonseng.com" }
   ]
 }
