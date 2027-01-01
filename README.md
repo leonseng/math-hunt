@@ -151,29 +151,8 @@ to `main`; choose **Source: GitHub Actions** once in Settings → Pages.
 | `styles.css` | All layout and styling, including short-screen and reduced-motion rules. |
 | `app.js` | Canvas scene (sky, bats, bunny, bolts, particles), input, scoring, shop, sound, storage. |
 | `nginx.conf`, `Dockerfile`, `docker-compose.yml` | Local container preview on port 8099. |
-| `debug-chat.js`, `debug-bridge.py` | Temporary debug chat overlay and its bridge (see below). |
 | `.github/workflows/pages.yml` | Publishes the folder to GitHub Pages on push. |
 | `docs/*.png` | The screenshots above. |
-
-## Debug chat (temporary, development only)
-
-A floating chat bubble so bugs and screenshots can be sent to the assistant that maintains this
-repo straight from the phone (Telegram chat can't take pasted screenshots).
-
-- **Turn it on:** open the game once with `?chat=1` (e.g. `http://<host>:8099/?chat=1`). It is
-  remembered in `localStorage`. Turn it off from the panel's **Hide** button or `?chat=0`.
-- **It never loads otherwise:** `index.html` only fetches `debug-chat.js` when `?chat=1` is in the
-  URL or the flag is already set in that browser, and the script itself bails out on any non-`http:`
-  page (so a GitHub Pages deployment never shows it). The Pages workflow also leaves
-  `debug-chat.js`, `debug-bridge.py`, `docs/`, the README and the Docker files out of the deployed
-  artifact (`_site/`), so players only get `index.html`, `styles.css`, `app.js`.
-- **Run the bridge** on the machine serving the game: `python3 debug-bridge.py` (port **8098**,
-  all interfaces). It answers by running a one-shot `hermes -p research-assistant -z ...` turn, so
-  it needs this machine's Hermes install. Stop it with Ctrl-C.
-- **What is sent** per message: the text, the last few bubbles, a JSON snapshot of the visible
-  state and layout boxes, and the game canvas as PNG. No auth — LAN use only.
-- **Remove it:** delete `debug-chat.js`, `debug-bridge.py`, and the loader `<script>` snippet at the
-  bottom of `index.html`. Nothing in the game depends on any of it.
 
 ## Tuning it
 
@@ -185,8 +164,8 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
   `(1 + 0.22 * (level - 1))`. So a broken streak also slows the next ones down.
   Swarm steps live in `level()` (`streak >= 3` → 2, `>= 7` → 3, else 1). Extra creatures retreat in
   `trimSwarm()`; the spawn lanes are the three fractions in `pickX()`.
-- `window.__msGame()` is a read-only accessor for the live round state (used by browser tests / the
-  debug chat); nothing in the game reads it.
+- `window.__msGame()` is a read-only accessor for the live round state (used by browser tests);
+  nothing in the game reads it.
 - Point tiers and star thresholds are in `correct()` and `endRound()`.
 - The number stepper is `.max-row` → `.custom-max` with `#max-minus` / `#max-input` / `#max-plus`;
   the op chips are the `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split

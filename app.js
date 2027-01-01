@@ -1605,6 +1605,6 @@
 
   renderShop();
 
-  // read-only accessor for tests / the debug chat; nothing in the game reads it
+  // read-only accessor for browser tests; nothing in the game reads it
   window.__msGame = () => G;
 })();

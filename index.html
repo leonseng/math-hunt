@@ -147,15 +147,5 @@
 
 <canvas id="confetti" aria-hidden="true"></canvas>
 <script src="app.js"></script>
-<script>
-  // dev-only debug chat: the file is fetched only when asked for (?chat=1) or after it was enabled here
-  try {
-    if (new URLSearchParams(location.search).get('chat') === '1' || localStorage.getItem('msprint.debugChat') === '1') {
-      const s = document.createElement('script');
-      s.src = 'debug-chat.js';
-      document.body.appendChild(s);
-    }
-  } catch (e) {}
-</script>
 </body>
 </html>
