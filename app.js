@@ -513,8 +513,9 @@
       sfx.tap();
       G.typed += payload;
       el.answerText.textContent = G.typed;
-      // any live creature whose answer this is gets zapped straight away
-      if (liveEnemies().some((e) => e.answer === Number(G.typed))) submit();
+      // only the highlighted (gold-rimmed) creature takes an answer: auto-submit when this is its number
+      const t = targetEnemy();
+      if (t && t.answer === Number(G.typed)) submit();
     }
   }
 
@@ -524,8 +525,16 @@
     if (!live.length) return;
     const n = Number(G.typed);
     const tgt = targetEnemy();
-    const hit = (tgt && tgt.answer === n) ? tgt : live.find((e) => e.answer === n);
-    if (hit) return correct(hit);
+    if (tgt && tgt.answer === n) return correct(tgt);
+    // a number that would answer a different creature is refused, not counted as a slip
+    if (live.some((e) => e !== tgt && e.answer === n)) {
+      G.typed = '';
+      el.answerText.textContent = '';
+      el.feedback.textContent = 'That is the other one — answer the gold bubble first';
+      el.feedback.className = 'feedback combo';
+      sfx.tap();
+      return;
+    }
     const e = tgt || live[0];
     const fact = factOf(e);
     G.wrong[fact] = (G.wrong[fact] || 0) + 1;

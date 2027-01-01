@@ -32,13 +32,14 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
    answer (or one that gets through) resets the streak: the extra creatures fly off and their
    questions go back into the queue, so nothing is lost and the round still asks every one.
 3. **Type the answer** on the screen keypad or your keyboard — the digits appear in the hero's
-   speech bubble. The moment the typed number matches *any* live creature's question the bolt
-   fires at that one; ✓ / Enter also submits. A correct entry lingers in the bubble, green, for
-   `ANSWER_LINGER_MS` (1 s); a wrong one clears the bubble so she retypes from scratch. The
-   gold-rimmed bubble is the creature closest to the hero (deal with it first); every creature
-   shows its own question.
-4. A wrong answer shakes the box, resets the streak, and the bat keeps coming. If a bat reaches
-   Luna you lose one of **3 hearts**; lose them all and the patrol ends early.
+   speech bubble. **Only the gold-rimmed creature** accepts an answer: it is the one closest to
+   the hero, its question is mirrored into the reading prompt, and typing its number fires the
+   bolt (✓ / Enter also submits). A number that would answer a different creature on screen is
+   refused with "That is the other one — answer the gold bubble first" and costs nothing. A
+   correct entry lingers in the bubble, green, for `ANSWER_LINGER_MS` (1 s); a wrong one clears
+   the bubble so she retypes from scratch. Every creature still shows its own question.
+4. A wrong answer resets the streak and the creature keeps coming. If a creature reaches
+   the hero you lose one of **3 hearts**; lose them all and the round ends early.
 5. After the last creature (or when the hearts run out): stars, score, slips, average time, the facts to
    practise, and the gems you earned.
 
