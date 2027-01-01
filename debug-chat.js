@@ -55,10 +55,10 @@
 
   /* ---------- UI ---------- */
   const CSS = `
-  #dbg-fab { position: fixed; right: 4px; top: 46%; transform: translateY(-50%); z-index: 60;
-    width: 40px; height: 40px; border-radius: 50% 0 0 50%; border: 0; cursor: pointer; color: #fff;
+  #dbg-fab { position: fixed; right: 8px; top: 46%; transform: translateY(-50%); z-index: 60;
+    width: 38px; height: 38px; border-radius: 50%; border: 0; cursor: pointer; color: #fff;
     background: #6d4bff; box-shadow: 0 6px 18px rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; opacity: .88; }
-  #dbg-fab svg { width: 20px; height: 20px; fill: currentColor; margin-right: 3px; }
+  #dbg-fab svg { width: 19px; height: 19px; fill: currentColor; }
   #dbg-panel { position: fixed; right: 10px; bottom: 70px; z-index: 61; width: min(360px, calc(100vw - 20px));
     max-height: min(70vh, 520px); display: flex; flex-direction: column; background: #17103d; color: #fff;
     border: 1px solid rgba(255,255,255,.16); border-radius: 16px; box-shadow: 0 18px 50px rgba(0,0,0,.55);
