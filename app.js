@@ -10,7 +10,7 @@
   const KEYS = {
     best: 'msprint.best.', sound: 'msprint.sound', lastMax: 'msprint.max',
     wallet: 'msprint.gems', owned: 'msprint.owned', equipped: 'msprint.equipped',
-    ops: 'msprint.ops',
+    ops: 'msprint.ops', keypad: 'msprint.keypad',
   };
   const ALL_OPS = ['+', '−', '×', '÷'];
 
@@ -1477,29 +1477,47 @@
     btn.addEventListener('click', () => pressKey(btn.dataset.key));
   });
 
-  /* ---------- physical keyboard: hide the on-screen keypad while one is in use ----------
-     The web has no "is a keyboard attached?" API, so this is behavioural:
+  /* ---------- on-screen keypad: toggle button + keyboard detection ----------
+     Until the player touches the pad button, this is behavioural (the web has no "keyboard attached?" API):
      - a device with no touch input at all (a laptop / desktop) starts in keyboard mode;
      - on a touch device the keypad is shown, but the first hardware key press hides it
        (covers a tablet with a keyboard case);
-     - a finger on the glass (touchstart) brings the keypad back. */
+     - a finger on the glass (touchstart) brings the keypad back.
+     Once the button has been used, that stored choice wins (persists between games, nothing auto-switches). */
+  const padBtn = $('pad-toggle');
   let keypadShown = null;
-  function useKeypad(show) {
+  function setKeypad(show) {
     if (show === keypadShown) return;
     keypadShown = show;
     screens.game.classList.toggle('no-keypad', !show);
+    padBtn.setAttribute('aria-pressed', String(show));
+    padBtn.setAttribute('aria-label', show ? 'Hide the number pad' : 'Show the number pad');
+    padBtn.title = padBtn.getAttribute('aria-label');
     if (screens.game.classList.contains('active')) requestAnimationFrame(resize);
   }
+  const padPref = store.get(KEYS.keypad, null);             // true/false once the button was used
   const touchFirst = (navigator.maxTouchPoints || 0) > 0 || 'ontouchstart' in window || matchMedia('(pointer: coarse)').matches;
-  useKeypad(touchFirst);
+  setKeypad(padPref === null ? touchFirst : !!padPref);
+
+  padBtn.addEventListener('click', () => {
+    const next = !keypadShown;
+    store.set(KEYS.keypad, next);
+    setKeypad(next);
+    sfx.tap();
+  });
 
   document.addEventListener('keydown', (e) => {
+    if (store.get(KEYS.keypad, null) !== null) return;       // an explicit choice is respected
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     const tag = (e.target && e.target.tagName) || '';
     if (tag === 'INPUT' || tag === 'TEXTAREA') return;       // typing a number in the limit box
-    if (/^[0-9]$/.test(e.key) || e.key === 'Enter' || e.key === 'Backspace') useKeypad(false);
+    if (/^[0-9]$/.test(e.key) || e.key === 'Enter' || e.key === 'Backspace') setKeypad(false);
   }, true);
-  window.addEventListener('touchstart', () => useKeypad(true), { passive: true, capture: true });
+  window.addEventListener('touchstart', (e) => {
+    if (store.get(KEYS.keypad, null) !== null) return;
+    if (e.target && e.target.closest && e.target.closest('#pad-toggle')) return;
+    setKeypad(true);
+  }, { passive: true, capture: true });
 
   document.addEventListener('keydown', (e) => {
     if (e.ctrlKey || e.metaKey || e.altKey) return;
