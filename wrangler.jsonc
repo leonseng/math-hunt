@@ -1,0 +1,10 @@
+{
+  // Cloudflare Workers project for the game (Workers Builds, Git connected to leonseng/math-hunt).
+  // `sh build.sh` stages the player files into ./_site; `npx wrangler deploy` uploads that folder
+  // as a static-assets Worker — no Worker script, no runtime code.
+  "name": "math-hunt",
+  "compatibility_date": "2027-01-01",
+  "assets": {
+    "directory": "./_site"
+  }
+}
