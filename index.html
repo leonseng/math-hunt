@@ -13,10 +13,10 @@
 <!-- ───────────── setup ───────────── -->
 <section id="setup" class="screen active" aria-labelledby="title">
   <div class="card setup-card">
-    <div class="mascot" aria-hidden="true">
-      <svg viewBox="0 0 24 24" class="bolt"><path d="M13.2 1.8 4.4 13.6h5.8L9.3 22.2l9.6-12.4h-6l.3-8z"/></svg>
-    </div>
-    <h1 id="title">Maths <span class="accent">Sprint</span></h1>
+    <h1 id="title">
+      <svg viewBox="0 0 24 24" class="bolt" aria-hidden="true"><path d="M13.2 1.8 4.4 13.6h5.8L9.3 22.2l9.6-12.4h-6l.3-8z"/></svg>
+      <span>Maths <span class="accent">Sprint</span></span>
+    </h1>
     <p class="lede">Creatures are swooping in with maths questions. Zap them before they reach you!</p>
 
     <h2 class="q-label">What should we practise?</h2>
@@ -36,8 +36,6 @@
       </div>
     </div>
 
-    <div class="best-line" id="setup-best"></div>
-
     <div class="action-row">
       <button class="primary" id="start">Start the round <span aria-hidden="true">→</span></button>
       <button class="ghost shop-btn" id="open-shop" aria-label="Open the gem shop">
@@ -46,7 +44,6 @@
         <b id="wallet-count">0</b>
       </button>
     </div>
-    <p class="hint">Type on the keypad or your keyboard.<br>Faster zaps score more.</p>
   </div>
 </section>
 

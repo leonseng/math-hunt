@@ -203,7 +203,7 @@
   });
 
   /* ---------- setup screen: biggest number ---------- */
-  const maxInput = $('max-input'), setupBest = $('setup-best');
+  const maxInput = $('max-input');
   let max = clampMax(store.get(KEYS.lastMax, 10));
 
   function clampMax(n) {
@@ -213,8 +213,6 @@
   function setMax(n, { fromInput = false } = {}) {
     max = clampMax(n);
     if (!fromInput) maxInput.value = String(max);
-    const best = bestFor(max);
-    setupBest.textContent = best.score > 0 ? `Best for ${opsKey()} up to ${max}: ${best.score} points` : '';
     store.set(KEYS.lastMax, max);
   }
   $('max-minus').addEventListener('click', () => { sfx.tap(); setMax(max - 1); });
