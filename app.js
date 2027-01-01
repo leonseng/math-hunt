@@ -4,7 +4,7 @@
   'use strict';
 
   const ROUND = 12;                 // enemies per night patrol
-  const MIN_MAX = 2, MAX_MAX = 20;
+  const MIN_MAX = 2, MAX_MAX = 50;
   const MAX_HEARTS = 3;
   const ANSWER_LINGER_MS = 1000;    // how long the checked answer stays in the hero's bubble
   const KEYS = {
@@ -265,10 +265,13 @@
       }
       if (!out.length) out.push({ op, a: 2, b: 1, text: '2 − 1', answer: 1 });
     } else if (op === '÷') {
-      // the × table read backwards: divisor and answer both 2..limit
-      for (let d = lo; d <= limit; d++) for (let q = lo; q <= limit; q++) {
-        out.push({ op, a: d * q, b: d, text: `${d * q} ÷ ${d}`, answer: q });
+      // every printed number stays within the limit: dividend 4..limit, exact division, answer >= 2
+      for (let n = 4; n <= limit; n++) {
+        for (let d = 2; d * 2 <= n; d++) {
+          if (n % d === 0) out.push({ op, a: n, b: d, text: `${n} ÷ ${d}`, answer: n / d });
+        }
       }
+      if (!out.length) out.push({ op, a: 4, b: 2, text: '4 ÷ 2', answer: 2 });
     } else {
       for (let a = lo; a <= limit; a++) for (let b = a; b <= limit; b++) {
         const [x, y] = Math.random() < 0.5 ? [a, b] : [b, a];
@@ -481,7 +484,7 @@
     if (payload === 'del') { sfx.tap(); G.typed = G.typed.slice(0, -1); el.answerText.textContent = G.typed; return; }
     if (payload === 'ok') return submit();
     if (/^[0-9]$/.test(payload)) {
-      if (G.typed.length >= 3) return;
+      if (G.typed.length >= 4) return;
       sfx.tap();
       G.typed += payload;
       el.answerText.textContent = G.typed;

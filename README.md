@@ -17,7 +17,7 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 ## How a round plays
 
 1. **Choose what to practise** — any combination of `+` `−` `×` `÷` (chips on the setup card; at
-   least one stays on), and **numbers up to** 5 / 10 / 12 or anything from 2 to 20.
+   least one stays on), and **numbers up to** 5 / 10 / 12 or anything from 2 to 50.
    Trivial facts are left out for every op (×1, ÷1, +1, −1, answers of 0).
 2. A creature appears at the top with the question on its bubble and drifts down toward the hero.
    Each one comes in a little faster than the last (about 8.8 s down to 4.3 s).
@@ -38,12 +38,15 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 
 ### What the ops do with "numbers up to N"
 
+Every number **printed in the question** stays ≤ N; the answer is not printed, so it can be larger
+(2N for `+`, N² for `×`).
+
 | Op | Example | Rule |
 |---|---|---|
 | `+` | `8 + 5 =` | both addends 2…N (sums can reach 2N) |
 | `−` | `14 − 6 =` | minuend 3…N, subtrahend 2…minuend−1 — never negative, no 0 answers |
-| `×` | `7 × 8 =` | both factors 2…N |
-| `÷` | `56 ÷ 8 =` | the × table read backwards: divisor and answer 2…N, dividend is their product — always exact |
+| `×` | `7 × 8 =` | both factors 2…N (so the answer can reach N², e.g. 50 × 50 = 2500) |
+| `÷` | `24 ÷ 6 =` | every printed number stays within the limit: dividend 4…N, exact division, answer ≥ 2 (e.g. 24 ÷ 3, 24 ÷ 4, 24 ÷ 6, 24 ÷ 8 all appear) |
 
 A mixed selection splits the 12 questions evenly across the chosen ops (four ops → 3 each, shuffled),
 so a mixed night really covers every kind. Best scores are kept per **combination + number**
