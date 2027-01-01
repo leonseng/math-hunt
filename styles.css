@@ -229,7 +229,6 @@ h1 .bolt {
 .stars svg:nth-child(2) { animation-delay: 120ms; }
 .stars svg:nth-child(3) { animation-delay: 240ms; }
 @keyframes star-in { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: none; opacity: 1; } }
-.star-legend { margin: 2px 0 0; font-size: 13px; color: var(--muted); }
 
 .score-big { font-size: clamp(40px, 11vw, 54px); font-weight: 800; color: #4c2ed6; line-height: 1.05; white-space: nowrap; }
 .score-big small { font-size: 15px; font-weight: 700; color: var(--muted); letter-spacing: 0; margin-left: 2px; }
@@ -240,9 +239,10 @@ h1 .bolt {
 .stats-grid span { display: block; font-size: 12px; font-weight: 700; color: var(--muted); }
 .stats-grid strong { font-size: 20px; font-weight: 800; color: var(--ink); }
 
-.tricky-wrap { margin-top: 24px; text-align: left; }
+.tricky-wrap { margin-top: 24px; text-align: center; }
 .tricky-wrap h2 { font-size: 15px; font-weight: 800; color: var(--ink); margin: 0 0 8px; }
-.tricky { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-start; }
+.tricky-wrap h2[hidden] { display: none; }
+.tricky { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
 .chip { background: #ffeceb; color: #b42318; border-radius: 99px; padding: 5px 13px; font-weight: 800; font-size: 16px; font-variant-numeric: tabular-nums; }
 .chip.clear { background: #e7f8ec; color: #146c37; }
 
@@ -291,7 +291,6 @@ h1 .bolt {
   .keypad { grid-template-columns: repeat(6, 1fr); }
   .key { min-height: 42px; font-size: 21px; border-radius: 12px; }
   #game.active { --stage-min: 100px; }
-  .star-legend { display: none; }
   .stats-grid { grid-template-columns: repeat(4, 1fr); }
   .stats-grid span { font-size: 10px; }
   .stats-grid strong { font-size: 15px; }

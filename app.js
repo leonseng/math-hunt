@@ -1420,6 +1420,7 @@
 
     const tricky = Object.keys(G.wrong);
     const box = $('tricky');
+    $('tricky-title').hidden = !tricky.length;        // no heading when there is nothing to practise
     box.innerHTML = tricky.length
       ? tricky.slice(0, 6).map((f) => `<span class="chip">${f}</span>`).join('')
       : '<span class="chip clear">All clear — no slips!</span>';
