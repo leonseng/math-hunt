@@ -59,6 +59,15 @@ h1 { font-size: clamp(25px, 6.8vw, 32px); margin: 6px 0 2px; letter-spacing: -.5
 .q-label { font-size: 16px; margin: 14px 0 8px; }
 
 /* ---------- setup ---------- */
+.ops { display: flex; gap: 10px; justify-content: center; }
+.op {
+  flex: 1; max-width: 84px; min-height: 50px; border: 3px solid #e7e1ff; border-radius: 15px;
+  background: #fff; font: inherit; font-size: 25px; font-weight: 800; line-height: 1;
+  color: #6d4bff; cursor: pointer;
+}
+.op[aria-pressed="false"] { color: #b9b1e0; border-color: #ebe6fb; }
+.op[aria-pressed="true"] { border-color: #6d4bff; background: #6d4bff; color: #fff; }
+.q-label-2 { margin-top: 12px; }
 .presets { display: flex; gap: 10px; justify-content: center; }
 .preset {
   flex: 1; min-height: 50px; border: 3px solid #e7e1ff; border-radius: 15px;
@@ -228,6 +237,7 @@ h1 { font-size: clamp(25px, 6.8vw, 32px); margin: 6px 0 2px; letter-spacing: -.5
   h1 { font-size: 24px; }
   .lede { display: none; }
   .q-label { margin: 8px 0 6px; }
+  .op { min-height: 42px; font-size: 21px; }
   .custom-max { margin: 8px 0 2px; }
   #max-input { height: 48px; width: 88px; font-size: 26px; }
   .shop-wrap { margin-top: 8px; padding: 8px 8px 10px; }

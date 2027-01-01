@@ -10,7 +10,9 @@
   const KEYS = {
     best: 'msprint.best.', sound: 'msprint.sound', lastMax: 'msprint.max',
     wallet: 'msprint.gems', owned: 'msprint.owned', equipped: 'msprint.equipped',
+    ops: 'msprint.ops',
   };
+  const ALL_OPS = ['+', '−', '×', '÷'];
 
   const $ = (id) => document.getElementById(id);
   const screens = { setup: $('setup'), game: $('game'), results: $('results') };
@@ -26,7 +28,18 @@
     },
     set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
   };
-  const bestFor = (max) => store.get(KEYS.best + max, { score: 0, at: 0 });
+  // which kinds of questions are on (persisted); × alone is the original game
+  let ops = (store.get(KEYS.ops, ['×']) || ['×']).filter((o) => ALL_OPS.includes(o));
+  if (!ops.length) ops = ['×'];
+
+  const opsKey = () => ALL_OPS.filter((o) => ops.includes(o)).join('');
+  const bestKey = (max) => KEYS.best + opsKey() + ':' + max;
+  function bestFor(max) {
+    let v = store.get(bestKey(max), null);
+    if (!v && opsKey() === '×') v = store.get(KEYS.best + max, null);   // record from before ops existed
+    return v || { score: 0, at: 0 };
+  }
+  const saveBest = (max, score) => store.set(bestKey(max), { score, at: Date.now() });
 
   /* ---------- sound (WebAudio, no assets) ---------- */
   let audio = null;
@@ -205,7 +218,7 @@
     if (!fromInput) maxInput.value = String(max);
     presetBtns.forEach((b) => b.setAttribute('aria-pressed', String(Number(b.dataset.max) === max)));
     const best = bestFor(max);
-    setupBest.textContent = best.score > 0 ? `Best for up to ${max}: ${best.score} points` : '';
+    setupBest.textContent = best.score > 0 ? `Best for ${opsKey()} up to ${max}: ${best.score} points` : '';
     store.set(KEYS.lastMax, max);
   }
   presetBtns.forEach((b) => b.addEventListener('click', () => { sfx.tap(); setMax(Number(b.dataset.max)); }));
@@ -217,20 +230,71 @@
   maxInput.addEventListener('change', normaliseMax);
   setMax(max);
 
+  const opBtns = [...document.querySelectorAll('.op')];
+  function paintOps() {
+    opBtns.forEach((b) => b.setAttribute('aria-pressed', String(ops.includes(b.dataset.op))));
+    store.set(KEYS.ops, ops);
+    setMax(max);                      // the best line depends on the combination
+  }
+  opBtns.forEach((b) => b.addEventListener('click', () => {
+    const op = b.dataset.op;
+    const on = ops.includes(op);
+    if (on && ops.length === 1) {     // always keep at least one kind on
+      b.animate?.([{ transform: 'translateX(-3px)' }, { transform: 'translateX(3px)' }, { transform: 'none' }], 180);
+      return;
+    }
+    ops = on ? ops.filter((o) => o !== op) : [...ops, op];
+    sfx.tap();
+    paintOps();
+  }));
+  paintOps();
+
   /* ---------- questions ---------- */
-  function makeQuestions(limit) {
-    // factors start at 2: the ×1 facts are free points and just slow the drill down
-    const pool = [];
-    const lo = Math.min(2, limit);
-    for (let a = lo; a <= limit; a++) for (let b = a; b <= limit; b++) pool.push([a, b]);
+  // trivial facts (×1, +1, −1, ÷1, zero) are left out: they score points without practising recall
+  function questionPool(op, limit) {
     const out = [];
-    while (out.length < ROUND) {
-      for (const [a, b] of shuffle(pool.slice())) {
-        if (out.length >= ROUND) break;
-        out.push(Math.random() < 0.5 ? [a, b] : [b, a]);
+    const lo = Math.min(2, limit);
+    if (op === '+') {
+      for (let a = lo; a <= limit; a++) for (let b = a; b <= limit; b++) {
+        const [x, y] = Math.random() < 0.5 ? [a, b] : [b, a];
+        out.push({ op, a: x, b: y, text: `${x} + ${y}`, answer: x + y });
+      }
+    } else if (op === '−') {
+      for (let a = Math.max(3, lo); a <= limit; a++) for (let b = lo; b < a; b++) {
+        out.push({ op, a, b, text: `${a} − ${b}`, answer: a - b });
+      }
+      if (!out.length) out.push({ op, a: 2, b: 1, text: '2 − 1', answer: 1 });
+    } else if (op === '÷') {
+      // the × table read backwards: divisor and answer both 2..limit
+      for (let d = lo; d <= limit; d++) for (let q = lo; q <= limit; q++) {
+        out.push({ op, a: d * q, b: d, text: `${d * q} ÷ ${d}`, answer: q });
+      }
+    } else {
+      for (let a = lo; a <= limit; a++) for (let b = a; b <= limit; b++) {
+        const [x, y] = Math.random() < 0.5 ? [a, b] : [b, a];
+        out.push({ op: '×', a: x, b: y, text: `${x} × ${y}`, answer: x * y });
       }
     }
     return out;
+  }
+  function splitCounts(total, parts) {
+    const base = Math.floor(total / parts), rem = total % parts;
+    return Array.from({ length: parts }, (_, i) => base + (i < rem ? 1 : 0));
+  }
+  function makeQuestions(limit) {
+    const counts = splitCounts(ROUND, ops.length);
+    const out = [];
+    ops.forEach((op, i) => {
+      const pool = questionPool(op, limit);
+      let need = counts[i];
+      while (need > 0) {
+        for (const q of shuffle(pool.slice())) {
+          if (need <= 0) break;
+          out.push(q); need -= 1;
+        }
+      }
+    });
+    return shuffle(out);
   }
   function shuffle(arr) {
     for (let i = arr.length - 1; i > 0; i--) {
@@ -342,14 +406,13 @@
   function spawnEnemy() {
     if (!G.queue.length) return;
     const q = G.queue.shift();
-    const [a, b] = q;
     const n = level();
     const base = Math.max(5000, 8800 - G.streak * 300);    // longer streak = faster, but calmer after a slip
     const dur = Math.round(base * (1 + 0.22 * (n - 1)));   // more of them = more time for each
     const x0 = pickX();
     G.enemies.push({
-      id: ++G.seq, q,
-      a, b, text: `${a} × ${b}`, answer: a * b,
+      id: ++G.seq, q, op: q.op,
+      a: q.a, b: q.b, text: q.text, answer: q.answer,
       x0, x: x0, y0: 96, y: 96, ty: targetY() - Math.random() * 14, p: 0,
       // if the tab is hidden the loop is paused; treat this one as starting at the pause moment
       t0: (document.hidden && G.pausedAt) ? G.pausedAt : performance.now(), dur,
@@ -407,6 +470,11 @@
     setTimeout(() => { if (G && G.epoch === epoch) fn(); }, ms);
   }
 
+  function factOf(e) {
+    if (e.op === '×' || e.op === '+') return `${Math.min(e.a, e.b)} ${e.op} ${Math.max(e.a, e.b)}`;
+    return e.text;
+  }
+
   /* ---------- input ---------- */
   function pressKey(payload) {
     if (!G || !G.running || liveEnemies().length === 0) return;
@@ -431,7 +499,7 @@
     const hit = (tgt && tgt.answer === n) ? tgt : live.find((e) => e.answer === n);
     if (hit) return correct(hit);
     const e = tgt || live[0];
-    const fact = `${Math.min(e.a, e.b)} × ${Math.max(e.a, e.b)}`;
+    const fact = factOf(e);
     G.wrong[fact] = (G.wrong[fact] || 0) + 1;
     if (tgt) tgt.hadWrong = true;
     G.streak = 0;
@@ -495,7 +563,7 @@
 
   function escape(bat) {
     const now = performance.now();
-    const fact = `${Math.min(bat.a, bat.b)} × ${Math.max(bat.a, bat.b)}`;
+    const fact = factOf(bat);
     G.wrong[fact] = (G.wrong[fact] || 0) + 1;
     bat.alive = false; bat.escaped = true; bat.hidden = true; bat.resolved = true;
     G.done += 1;
@@ -1337,7 +1405,7 @@
 
     const prev = bestFor(max);
     const isBest = G.score > prev.score;
-    if (isBest) store.set(KEYS.best + max, { score: G.score, at: Date.now() });
+    if (isBest) saveBest(max, G.score);
 
     const earned = G.popped + (stars === 3 ? 2 : 0);
     wallet += earned;

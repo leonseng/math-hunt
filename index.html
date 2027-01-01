@@ -17,10 +17,18 @@
       <svg viewBox="0 0 24 24" class="bolt"><path d="M13.2 1.8 4.4 13.6h5.8L9.3 22.2l9.6-12.4h-6l.3-8z"/></svg>
     </div>
     <h1 id="title">Star <span class="accent">Zapper</span></h1>
-    <p class="lede">Creatures are swooping in with times-table questions. Zap them before they reach you!</p>
+    <p class="lede">Creatures are swooping in with maths questions. Zap them before they reach you!</p>
 
-    <h2 class="q-label">Biggest number in the questions?</h2>
-    <div class="presets" role="group" aria-label="Biggest number">
+    <h2 class="q-label">What should we practise?</h2>
+    <div class="ops" role="group" aria-label="Kinds of questions">
+      <button class="op" data-op="+" aria-pressed="false" aria-label="adding">+</button>
+      <button class="op" data-op="−" aria-pressed="false" aria-label="subtracting">−</button>
+      <button class="op" data-op="×" aria-pressed="true" aria-label="times tables">×</button>
+      <button class="op" data-op="÷" aria-pressed="false" aria-label="dividing">÷</button>
+    </div>
+
+    <h2 class="q-label q-label-2">Numbers up to</h2>
+    <div class="presets" role="group" aria-label="Numbers up to">
       <button class="preset" data-max="5">Up to 5</button>
       <button class="preset" data-max="10" aria-pressed="true">Up to 10</button>
       <button class="preset" data-max="12">Up to 12</button>
@@ -28,11 +36,10 @@
 
     <div class="custom-max">
       <button class="step" id="max-minus" aria-label="smaller">−</button>
-      <label class="sr-only" for="max-input">Biggest number in the questions</label>
+      <label class="sr-only" for="max-input">Numbers up to</label>
       <input id="max-input" type="number" inputmode="numeric" min="2" max="20" value="10">
       <button class="step" id="max-plus" aria-label="bigger">+</button>
     </div>
-    <p class="max-hint">Pick a preset, or type any number from 2 to 20</p>
 
     <div class="shop-wrap">
       <div class="shop-head">

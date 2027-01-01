@@ -1,7 +1,8 @@
 # Star Zapper — a times-table arcade game
 
-Bats (or ghosts, owls, imps — you choose) swoop in carrying a multiplication question; type the
-right answer and a star bolt from the hero zaps them before they reach her. Built for an eight-year-old working on **speed**:
+Bats (or ghosts, owls, imps — you choose) swoop in carrying a maths question — times tables,
+or a mix of `+` `−` `×` `÷` as you choose; type the right answer and a star bolt from the hero
+zaps them before they reach her. Built for an eight-year-old working on **speed**:
 one round is a short 12-bat "night patrol" with speed-tiered points, a combo streak, three hearts,
 and gems that buy outfits for Luna.
 
@@ -15,8 +16,9 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 
 ## How a round plays
 
-1. **Pick the biggest number** in the questions — presets 5 / 10 / 12, or anything from 2 to 20.
-   Both factors stay inside that range; ×1 facts are left out (free points, not practice).
+1. **Choose what to practise** — any combination of `+` `−` `×` `÷` (chips on the setup card; at
+   least one stays on), and **numbers up to** 5 / 10 / 12 or anything from 2 to 20.
+   Trivial facts are left out for every op (×1, ÷1, +1, −1, answers of 0).
 2. A creature appears at the top with the question on its bubble and drifts down toward the hero.
    Each one comes in a little faster than the last (about 8.8 s down to 4.3 s).
    **The swarm is earned by a winning streak, not by the clock:** a run of 3 right answers brings
@@ -34,6 +36,20 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 5. After 12 bats (or when the hearts run out): stars, score, accuracy, average time, the facts to
    practise, and the gems you earned.
 
+### What the ops do with "numbers up to N"
+
+| Op | Example | Rule |
+|---|---|---|
+| `+` | `8 + 5 =` | both addends 2…N (sums can reach 2N) |
+| `−` | `14 − 6 =` | minuend 3…N, subtrahend 2…minuend−1 — never negative, no 0 answers |
+| `×` | `7 × 8 =` | both factors 2…N |
+| `÷` | `56 ÷ 8 =` | the × table read backwards: divisor and answer 2…N, dividend is their product — always exact |
+
+A mixed selection splits the 12 questions evenly across the chosen ops (four ops → 3 each, shuffled),
+so a mixed night really covers every kind. Best scores are kept per **combination + number**
+(`× up to 10` and `× ÷ up to 10` are different records); a record from before the ops existed counts
+for `×` alone.
+
 ## What makes it tick (the gamification)
 
 | Element | How it works |
@@ -47,7 +63,7 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
 | **Gem shop** | Spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
 | **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen. |
 | **Reading the screen** | Questions live on the creatures' bubbles (no separate prompt row). Typed digits appear in the hero's bubble; an accepted answer stays there in green for a second so she can see what she entered, a rejected one empties the bubble for a fresh attempt. |
-| **Personal best** | Best score kept per "biggest number" setting. |
+| **Personal best** | Best score kept per **ops combination + numbers-up-to** setting. |
 | **Feel** | Bolt trail, bat poof, floating points, combo chime, heart-loss wobble, confetti on a 3-star or new-best night. Sound is mutable. |
 
 ### The gem shop
@@ -138,7 +154,9 @@ repo straight from the phone (Telegram chat can't take pasted screenshots).
   Swarm steps live in `level()` (`streak >= 3` → 2, `>= 7` → 3, else 1). Extra creatures retreat in
   `trimSwarm()`; the spawn lanes are the three fractions in `pickX()`.
 - Point tiers and star thresholds are in `correct()` and `endRound()`.
-- The preset buttons are the `.preset[data-max]` buttons in `index.html`.
+- The preset buttons are the `.preset[data-max]` buttons in `index.html`; the op chips are the
+  `.op[data-op]` buttons. Question pools per op live in `questionPool(op, limit)`; the even split
+  across ops is `splitCounts(ROUND, ops.length)` in `makeQuestions(limit)`.
 
 ## Notes for parents
 
