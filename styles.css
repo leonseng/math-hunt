@@ -158,7 +158,7 @@ h1 .bolt {
   grid-template-rows: auto minmax(var(--stage-min, 150px), 1fr) auto auto auto;
   row-gap: 8px;
   height: auto;
-  min-height: min(calc(100dvh - 20px), 960px);
+  min-height: calc(100dvh - 20px);   /* no cap: on a tall desktop window the stage takes the height */
 }
 /* a physical keyboard is in use: the keypad goes away and the stage takes the space */
 #game.no-keypad { grid-template-rows: auto minmax(var(--stage-min, 150px), 1fr) auto auto; }
