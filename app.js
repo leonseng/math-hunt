@@ -367,7 +367,7 @@
   function newRound() {
     G = {
       queue: makeQuestions(max, roundSize), total: roundSize, done: 0, seq: 0,
-      score: 0, streak: 0, bestStreak: 0, firstTry: 0, times: [], wrong: {},
+      score: 0, streak: 0, bestStreak: 0, firstTry: 0, slips: 0, times: [], wrong: {},
       hearts: MAX_HEARTS, popped: 0,
       typed: '', targetId: 0, shownTarget: 0,
       goodText: '', goodUntil: 0,
@@ -529,6 +529,7 @@
     const e = tgt || live[0];
     const fact = factOf(e);
     G.wrong[fact] = (G.wrong[fact] || 0) + 1;
+    G.slips += 1;
     if (tgt) tgt.hadWrong = true;
     G.streak = 0;
     G.goodUntil = 0;              // no lingering answer: the bubble empties so she starts fresh
@@ -593,6 +594,7 @@
     const now = performance.now();
     const fact = factOf(bat);
     G.wrong[fact] = (G.wrong[fact] || 0) + 1;
+    G.slips += 1;
     bat.alive = false; bat.escaped = true; bat.hidden = true; bat.resolved = true;
     G.done += 1;
     G.hearts -= 1; G.streak = 0;
@@ -1426,10 +1428,10 @@
     el.progress.style.width = '100%';
 
     const avg = G.times.length ? G.times.reduce((x, y) => x + y, 0) / G.times.length : 0;
-    const acc = G.firstTry;
+    const slips = G.slips;                              // wrong submissions + creatures that got through
     let stars = 1;
-    if (acc >= G.total - 1 && avg <= 4) stars = 3;      // all but one right first try, under 4 s average
-    else if (acc >= Math.ceil(G.total * 0.75)) stars = 2;
+    if (slips <= 1 && avg <= 4) stars = 3;              // at most one slip, under 4 s average
+    else if (slips <= Math.floor(G.total / 4)) stars = 2;
 
     const prev = bestFor(max);
     const isBest = G.score > prev.score;
@@ -1446,7 +1448,7 @@
     $('final-score').textContent = String(G.score);
     $('new-best').hidden = !isBest || prev.score === 0;
     $('res-zapped').textContent = `${G.popped}/${G.total}`;
-    $('res-accuracy').textContent = `${acc}/${G.total}`;
+    $('res-slips').textContent = String(slips);
     $('res-avg').textContent = `${avg.toFixed(1)}s`;
     $('res-stars-earned').textContent = `+${earned}`;
 

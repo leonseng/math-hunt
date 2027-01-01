@@ -39,7 +39,7 @@ Pure HTML/CSS/JS — no build step, no libraries, no network calls.
    shows its own question.
 4. A wrong answer shakes the box, resets the streak, and the bat keeps coming. If a bat reaches
    Luna you lose one of **3 hearts**; lose them all and the patrol ends early.
-5. After the last creature (or when the hearts run out): stars, score, accuracy, average time, the facts to
+5. After the last creature (or when the hearts run out): stars, score, slips, average time, the facts to
    practise, and the gems you earned.
 
 ### What the ops do with "numbers up to N"
@@ -69,7 +69,21 @@ for `×` alone.
 | **Combo** | A streak of 5+ multiplies points by **×1.5**; 10+ by **×2**. Flame counter in the HUD. |
 | **Hearts** | 3 per round. A creature that reaches the hero costs one and resets the streak. |
 | **Swarm** | Tied to the streak, never to time survived: 0–2 in a row → 1 creature, 3–6 → 2, 7+ → 3. Each extra creature stretches the descent pace ~22%, and a broken streak sends the extras home. |
-| **Stars** | ⭐⭐⭐ for all but one right first try with an average under 4 s, ⭐⭐ for ≥75% right first try, otherwise ⭐ — thresholds scale with the round length. |
+| **Slips** | One per wrong submission (✓ / Enter on a number that matches no creature) plus one per creature that reaches the hero. Shown as a single count on the results screen, and the reason the "All clear — no slips!" chip appears at 0. |
+| **Stars** | ⭐⭐⭐ for ≤1 slip with an average under 4 s, ⭐⭐ for up to a quarter of the round in slips, otherwise ⭐ — thresholds scale with the round length. |
+
+### Scoring, exactly
+
+- **Points per creature** = a base from the time since *that creature appeared* (`t0`): 10 under 2 s,
+  8 under 3.5 s, 6 under 5 s, else 4 — but only if no wrong submission was charged to it. A creature
+  you wrong-footed and then zap is worth **1**.
+- **Combo**: the streak counts consecutive first-try zaps (a wrong submission or an escaped creature
+  resets it). Once the streak reaches **5** every zap is ×1.5, at **10+** ×2 — applied to the zap
+  that hits the milestone and on, rounded to whole points (`round(base × combo)`).
+- **Average time** is the mean of the first-try zap times only (creatures you retried are left out).
+- **Gems** = one per zapped creature + 2 for a 3-star round.
+- **Stars** come from the slip count and the average as above; the round length only scales the
+  thresholds (e.g. 12 questions: 3★ = ≤1 slip and avg ≤ 4 s, 2★ = ≤3 slips).
 | **Gems** | One per zapped creature, plus 2 for a 3-star round. Saved in `localStorage`. |
 | **Gem shop** | Its own screen (gem button beside Start, back arrow to return): spend gems across five categories — hero, hat, beam, enemy, sky — and wear any item you own. See the table below. |
 | **Tricky ones** | Facts you got wrong or let escape come back as chips on the results screen (`Round complete!` → **Play again** / **Home**). |
